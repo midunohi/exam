@@ -1,16 +1,4 @@
-// ===== フラッシュ暗算の難易度・報酬バランス（調整はここだけ） =====
 const MENTAL_MATH_CONFIG = Object.freeze({
-  difficulty: Object.freeze({
-    minLevel: 0,
-    levelsPerDigit: 20,
-    maxDigits: 6,
-    defaultLevel: 10,
-    startCount: 3,
-    countUpEvery: 5,
-    intervalStepMs: 25,
-    // 桁が上がるたびに個数を戻し、表示時間も長くして急な難化を防ぐ。
-    baseIntervalMsByDigits: Object.freeze([1000, 1100, 1200, 1300, 1400, 1500]),
-  }),
   reward: Object.freeze({
     minExp: 3,
     maxExp: 21,
@@ -35,7 +23,7 @@ const MENTAL_MATH_CONFIG = Object.freeze({
   numberSizer.className='mental-number-sizer';
   numberSizer.setAttribute('aria-hidden','true');
   nEl.parentElement.appendChild(numberSizer);
-  const rewards = window.RPGStudyRewards.create({
+  const rewards = window.RPGStudyRewards?.create({
     slot:'#rewardSlot',
     icon:'🧮',
     dropEvery:0
@@ -44,25 +32,14 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     target:'#hint',
     limit:6
   });
+  let resultTimer=null;
   let seq=[], sum=0, i=0, t=null, running=false, readyForChoice=false;
-  const difficultyConfig = MENTAL_MATH_CONFIG.difficulty;
-  const maxDifficultyLevel = difficultyConfig.levelsPerDigit * difficultyConfig.maxDigits - 1;
+  const {difficultyConfig,maxDifficultyLevel,settingsForDifficulty,createQuestion} = FlashMentalMath;
   let difficultyLevel = difficultyConfig.defaultLevel;
   let activeDifficultyLevel = difficultyLevel;
 
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const mix=(from,to,ratio)=>from+(to-from)*ratio;
-
-  function settingsForDifficulty(level){
-    const safeLevel=Math.round(clamp(Number(level)||0,difficultyConfig.minLevel,maxDifficultyLevel));
-    const digits=Math.floor(safeLevel/difficultyConfig.levelsPerDigit)+1;
-    const phase=safeLevel%difficultyConfig.levelsPerDigit;
-    const count=difficultyConfig.startCount+Math.floor(phase/difficultyConfig.countUpEvery);
-    const speedPhase=phase%difficultyConfig.countUpEvery;
-    const intervalMs=difficultyConfig.baseIntervalMsByDigits[digits-1]
-      - speedPhase*difficultyConfig.intervalStepMs;
-    return {level:safeLevel,count,digits,intervalMs};
-  }
 
   function applyDifficulty(level){
     difficultyLevel=Math.round(clamp(Number(level)||0,difficultyConfig.minLevel,maxDifficultyLevel));
@@ -90,11 +67,6 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     };
   }
 
-  const rangeForDigits=(d)=>{
-    d=Math.max(1,Math.min(6,Number(d)||1));
-    return d===1 ? [1,9] : [10**(d-1), 10**d-1];
-  };
-
   function setRunning(on){
     running=on;
     updateStartable();
@@ -108,7 +80,7 @@ const MENTAL_MATH_CONFIG = Object.freeze({
 
   function reset(){
     clearTimer();
-    rewards.hide();
+    rewards?.hide();
     applyDifficulty(difficultyLevel);
     prepareQuestion();
     msgEl.textContent='';
@@ -133,19 +105,7 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     if(visible) t=setTimeout(showNext, Math.max(50, Number(msEl.textContent)||300));
   });
 
-  function makeChoices(correct){
-    const deltas=[-5,-4,-3,-2,-1,1,2,3,4,5];
-    const picks=new Set([correct]);
-    while(picks.size<4){
-      const delta=deltas[window.StudyAppCore.randomInt(0,deltas.length-1)];
-      const candidate=correct+delta;
-      if(candidate>=0) picks.add(candidate);
-    }
-    return window.StudyAppCore.shuffle(Array.from(picks));
-  }
-
-  function prepareChoices(){
-    const choices=makeChoices(sum);
+  function prepareChoices(choices){
     choiceBtns.forEach((b,idx)=>{
       b.textContent=String(choices[idx]);
       b.dataset.value=String(choices[idx]);
@@ -174,7 +134,7 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     choiceBtns.forEach(b=>{
       if(b.dataset.value===correctVal) b.classList.add('correct');
     });
-    if(ok){
+    if(ok && rewards){
       const reward=rewardForDifficulty(activeDifficultyLevel);
       gain=reward.exp;
       rewards.award(reward);
@@ -184,9 +144,11 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     }
     // 次問の設定表示は次問の準備時に更新し、採点中の枠を動かさない。
     difficultyLevel=Math.round(clamp(activeDifficultyLevel+(ok ? 1 : -1),difficultyConfig.minLevel,maxDifficultyLevel));
-    results.add(ok, ok ? `🎉 正解 +${gain} EXP` : `✖ 不正解 +0 EXP`);
+    ExamView.recordAnswer?.();
+    results.add(ok, !rewards ? (ok ? '正解' : '不正解') : ok ? `🎉 正解 +${gain} EXP` : `✖ 不正解 +0 EXP`);
     choiceBtns.forEach(b=>b.disabled=true);
-    setTimeout(() => {
+    resultTimer=setTimeout(() => {
+      resultTimer=null;
       reset();
       ExamView.complete();
     }, 1400);
@@ -194,20 +156,11 @@ const MENTAL_MATH_CONFIG = Object.freeze({
 
   function prepareQuestion(){
     activeDifficultyLevel=difficultyLevel;
-    const k=Math.max(2, Math.min(200, Number(kEl.textContent)||10));
-    const [lo,hi]=rangeForDigits(dEl.textContent);
-    seq=[];
-    for(let idx=0; idx<k; idx++){
-      let next = window.StudyAppCore.randomInt(lo, hi);
-      while(seq.length>0 && next===seq[seq.length-1]){
-        next = window.StudyAppCore.randomInt(lo, hi);
-      }
-      seq.push(next);
-    }
-    sum=seq.reduce((a,b)=>a+b,0);
+    const question=createQuestion(activeDifficultyLevel, window.StudyAppCore);
+    ({seq,sum}=question);
     i=0;
     msgEl.textContent='';
-    prepareChoices();
+    prepareChoices(question.choices);
     numberSizer.replaceChildren(...Array.from(new Set(['開始', ...seq]), number=>{
       const span=document.createElement('span');
       span.textContent=String(number);
@@ -216,6 +169,7 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     ExamView.fitQuestion(boxEl, {}, '#n, .mental-number-sizer, button.choice');
   }
   function start(){
+    ExamView.startAnswer?.();
     window.StudyAppCore.blurActiveElement();
     setRunning(true);
     showNext();
@@ -236,6 +190,10 @@ const MENTAL_MATH_CONFIG = Object.freeze({
     });
   }
 
-  applyDifficulty(difficultyLevel);
+  ExamView.onDeactivate?.(() => {
+    clearTimeout(resultTimer);
+    resultTimer=null;
+    reset();
+  });
   reset();
 })();

@@ -80,6 +80,7 @@ ExamViews.flash_mental_math = `<!doctype html>
   </div>
 </div>
 
+<script src="../開発/views/flash_mental_math.questions.js"></script>
 <script src="../開発/views/flash_mental_math.js"></script>
 </body>
 </html>`;
