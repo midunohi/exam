@@ -350,6 +350,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
   }
   .rateSettings p { margin: 0 0 7px; color: var(--world-muted); }
   #rates { display: grid; gap: 4px; padding-bottom: 10px; }
+  #resetRates { min-height: 44px; margin-bottom: 10px; padding: 4px 12px; border-radius: 8px; color: var(--world-fg); font: inherit; cursor: pointer; }
   #rates label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
   #rates select {
     min-height: 34px;
@@ -373,6 +374,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
   <section class="rateSettings world-glass-thin" id="ratesPanel" role="tabpanel" aria-labelledby="ratesTab" tabindex="0" hidden>
     <p>0は出題なし。変更は次の抽選から反映します。</p>
     <div id="rates"></div>
+    <button type="button" class="world-glass-thin" id="resetRates" hidden>デフォルトに戻す</button>
   </section>
 
   <section id="panel" role="tabpanel" aria-labelledby="statusTab" tabindex="0">

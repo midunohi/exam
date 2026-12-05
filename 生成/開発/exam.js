@@ -17,16 +17,16 @@
     '廃墟_遺跡_川.png',
   ];
   const background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-  const backgroundUrl = new URL(`img/フラッシュカード背景/${background}`, location.href).href;
+  const backgroundUrl = new URL(`img/フラッシュカード背景/${background}`, document.baseURI).href;
   const statusBackgrounds = ['初期村_広場_昼.png', '街_農場_夜.png'];
   const statusBackground = statusBackgrounds[Math.floor(Math.random() * statusBackgrounds.length)];
-  const statusBackgroundUrl = new URL(`img/ステータス·設定背景/${statusBackground}`, location.href).href;
-  const battleBackgroundUrl = new URL('img/RPG戦闘背景/bg_rpg_field.png', location.href).href;
+  const statusBackgroundUrl = new URL(`img/ステータス·設定背景/${statusBackground}`, document.baseURI).href;
+  const battleBackgroundUrl = new URL('img/RPG戦闘背景/bg_rpg_field.png', document.baseURI).href;
   const frames = new Map();
-  const base = new URL('開発/', location.href).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  const base = new URL('開発/', document.baseURI).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
-  const rates = normalize(saved);
+  const rates = normalize(saved, vocabularyOnly);
   if (vocabularyOnly) for (const id of Object.keys(rates)) {
     if (id !== 'rpg_vocabulary') rates[id] = 0;
   }
@@ -44,7 +44,7 @@
     frame.addEventListener('load', () => {
       notify(frame, !frame.hidden);
       if (id === 'rpg_status') {
-        frame.contentWindow.postMessage({ type: 'exam-rate-options', sources, weights, rates }, '*');
+        frame.contentWindow.postMessage({ type: 'exam-rate-options', sources, weights, rates, canReset: !vocabularyOnly }, '*');
       }
     });
     frame.srcdoc = ExamViews[id].replace('<head>', () => '<head><base href="' + base + '">');
@@ -107,6 +107,11 @@
   window.addEventListener('message', (event) => {
     if (event.source === frames.get('rpg_status')?.contentWindow) {
       const data = event.data;
+      if (data?.type === 'exam-rate-reset' && !vocabularyOnly) {
+        Object.assign(rates, normalize());
+        try { localStorage.removeItem(storageKey); } catch {}
+        event.source.postMessage({ type: 'exam-rate-options', sources, weights, rates, canReset: true }, '*');
+      }
       if (data?.type === 'exam-escape') closeCharacter();
       if (data?.type === 'exam-rate-change' && Object.hasOwn(rates, data.id)
           && Number.isInteger(data.level) && data.level >= 0 && data.level < weights.length) {

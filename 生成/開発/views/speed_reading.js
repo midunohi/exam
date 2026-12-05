@@ -222,7 +222,7 @@ const fallbackPassages = [
     const quizPrompt = document.getElementById('quizPrompt');
     const choicesEl = document.getElementById('choices');
     const feedbackEl = document.getElementById('feedback');
-    const rewards = window.RPGStudyRewards.create({
+    const rewards = window.RPGStudyRewards?.create({
       slot: '#rewardSlot',
       icon: '📜',
       dropEvery: 0
@@ -391,7 +391,7 @@ const fallbackPassages = [
         const groups = await Promise.all(entries.map(async (entry) => {
           const subject = String(Array.isArray(entry) ? entry[0] : entry).trim();
           if (!subject) return null;
-          await injectScript(encodeURI(`../qa_speed_reading/${subject}.js`));
+          if (!ExamView.embeddedQuestions) await injectScript(encodeURI(`../qa_speed_reading/${subject}.js`));
           const raw = readGlobal(`qaSpeedReading_${toVariableSuffix(subject)}`);
           if (!Array.isArray(raw)) throw new Error(`${subject}.js に問題がありません`);
           const items = raw.map((item) => normalizePassage(item, subject)).filter((item) =>
@@ -453,6 +453,7 @@ const fallbackPassages = [
     function answerChoice(selectedBtn, isCorrect) {
       if (answered) return;
       answered = true;
+      ExamView.recordAnswer?.();
       updateCategoryMeta();
       selectedBtn.blur();
       updateStartable();
@@ -468,18 +469,18 @@ const fallbackPassages = [
         let gain = 0;
         if (!expAwarded) {
           const reward = rewardForWpm(speedSlider.value);
-          gain = reward.exp;
+          gain = rewards ? reward.exp : 0;
           expAwarded = true;
-          rewards.award(reward);
+          rewards?.award(reward);
         }
         adjustWpm(SPEED_REWARD_CONFIG.speed.correctDeltaWpm);
         feedbackEl.textContent = "🎉 正解";
-        results.add(true, `🎉 正解 +${gain} EXP`);
+        results.add(true, rewards ? `🎉 正解 +${gain} EXP` : "正解");
       } else {
         selectedBtn.classList.add("is-wrong");
         adjustWpm(-SPEED_REWARD_CONFIG.speed.wrongDeltaWpm);
         feedbackEl.textContent = "✖ 不正解";
-        results.add(false, "✖ 不正解 +0 EXP");
+        results.add(false, rewards ? "✖ 不正解 +0 EXP" : "不正解");
       }
       resetTimerId = setTimeout(() => {
         resetToStart();
@@ -497,7 +498,7 @@ const fallbackPassages = [
         clearTimeout(timerId);
         timerId = null;
       }
-      rewards.hide();
+      rewards?.hide();
       answered = false;
       words = [];
       index = 0;
@@ -565,13 +566,14 @@ const fallbackPassages = [
     function play() {
       if (!ready || running || answered || isQuizVisible()) return;
       window.StudyAppCore.blurActiveElement();
-      rewards.hide();
+      rewards?.hide();
       if (resetTimerId) {
         clearTimeout(resetTimerId);
         resetTimerId = null;
       }
       if (!words.length) return;
 
+      ExamView.startAnswer?.();
       running = true;
       if (index >= words.length) {
         index = 0;
@@ -599,6 +601,8 @@ const fallbackPassages = [
         timerId = null;
       }
     });
+
+    ExamView.onDeactivate?.(resetToStart);
 
     // UI events
     wordBox.addEventListener("click", (e) => {

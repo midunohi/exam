@@ -10,10 +10,10 @@ const ExamSchedule = (() => {
     { id: 'rpg_vocabulary', label: '英単語4択' },
   ]);
 
-  function normalize(saved) {
+  function normalize(saved, vocabularyOnly = false) {
     return Object.fromEntries(sources.map(({ id }) => {
       const rate = saved?.[id];
-      return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : 1];
+      return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : weights.indexOf(vocabularyOnly ? 1 : id === 'fc_tex' ? 30 : 8)];
     }));
   }
 
