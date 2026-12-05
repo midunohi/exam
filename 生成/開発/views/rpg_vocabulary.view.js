@@ -136,9 +136,7 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
     justify-self:center;
     max-width:100%;
   }
-  #choices.stacked .choice-meaning{
-    white-space:normal;
-  }
+
   button.choice.show-meaning .choice-meaning{visibility:visible}
   button.choice:active{border-color:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
   button.choice:focus{outline:none}
@@ -183,45 +181,35 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
 <link rel="stylesheet" href="./lib/app_world_ui.css" />
 <style>
   /* Two stable groups: player (status + quiz) and enemy (status + image). */
-  html,body{width:100%;height:100%;overflow:hidden}
+  html,body{width:100%;min-height:100%}
   #wrap{
-    height:100vh;
-    height:100svh;
-    max-height:100svh;
     min-height:0;
-    overflow:hidden;
-    grid-template-rows:minmax(0,1fr) auto;
   }
   #topGrid{
     min-height:0;
     display:grid;
     grid-template-areas:"player" "enemy";
     grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(0,70fr) minmax(88px,30fr);
     align-items:stretch;
-    overflow:hidden;
   }
-  #topGrid>*{min-width:0;min-height:0;max-width:100%;max-height:100%}
+  #topGrid>*{min-width:0;max-width:100%}
   #playerArea{
     grid-area:player;
     width:100%;
-    height:100%;
     min-width:0;
     min-height:0;
     display:grid;
-    grid-template-rows:auto minmax(0,1fr);
+    grid-template-rows:auto auto;
     gap:10px;
-    overflow:hidden;
   }
   #enemyArea{
     grid-area:enemy;
     width:100%;
-    height:100%;
     min-width:0;
     min-height:0;
     display:grid;
     grid-template-columns:minmax(0,42fr) minmax(0,58fr);
-    grid-template-rows:minmax(0,1fr);
+    grid-template-rows:auto;
     overflow:hidden;
     border:1px solid var(--world-glass-thin-line);
     border-radius:12px;
@@ -230,9 +218,9 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
     backdrop-filter:blur(6px) saturate(106%);
     -webkit-backdrop-filter:blur(6px) saturate(106%);
   }
-  #heroBox,#qaBox,#enemyBox,#enemyView{min-width:0;min-height:0;max-width:100%;max-height:100%}
+  #heroBox,#qaBox,#enemyBox,#enemyView{min-width:0;max-width:100%}
   #heroBox{width:100%}
-  #qaBox{width:100%;height:100%;min-height:0!important}
+  #qaBox{width:100%}
   #enemyBox{
     height:100%;
     display:flex;
@@ -279,7 +267,7 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
     object-fit:contain;
   }
   #question{min-height:clamp(38px,8dvh,62px)!important;padding:clamp(5px,1.5dvh,10px) 10px!important}
-  #choices{overflow:hidden}
+
   body[data-app="hunt"] #qaBox.game-over{cursor:pointer}
   body[data-app="hunt"] #qaBox.game-over:hover{filter:brightness(1.08)}
   body[data-app="hunt"] #qaBox.game-over:active{filter:brightness(1.18)}
@@ -292,7 +280,7 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
     overflow:hidden;
   }
 
-  /* Tall portrait: player group 74%, horizontal enemy group 26%. */
+  /* Tall portrait. */
   @media (max-aspect-ratio:3/4){
     :root{
       --q-size:clamp(17px,5.3vw,26px);
@@ -300,20 +288,18 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
       --choice-min-h:0px;
     }
     #topGrid{
-      grid-template-rows:minmax(0,74fr) minmax(82px,26fr);
       gap:clamp(4px,1.4vw,8px);
     }
     #heroBox .bar,#enemyBox .bar{height:clamp(8px,2.5vw,12px)}
   }
 
-  /* Square-ish portrait: player group 66%, horizontal enemy group 34%. */
+  /* Square-ish portrait. */
   @media (min-aspect-ratio:3/4) and (max-aspect-ratio:4/3){
     :root{
       --q-size:clamp(17px,3.8vmin,25px);
       --choice-size:clamp(15px,3.4vmin,23px);
       --choice-min-h:0px;
     }
-    #topGrid{grid-template-rows:minmax(0,66fr) minmax(92px,34fr)}
   }
 
   /*
@@ -324,9 +310,9 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
     #topGrid{
       grid-template-areas:"player enemy";
       grid-template-columns:minmax(0,70fr) minmax(190px,30fr);
-      grid-template-rows:minmax(0,1fr);
+      grid-template-rows:auto;
     }
-    #playerArea{grid-template-rows:auto minmax(0,1fr)}
+
     #enemyArea{
       grid-template-columns:minmax(0,1fr);
       grid-template-rows:auto minmax(0,1fr);
@@ -373,6 +359,30 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
   }
 </style>
   <link rel="stylesheet" href="./lib/question_layout.css" />
+<style>
+  /* 選択肢は語義を表示する前から必要な高さを確保する。 */
+  body[data-app="hunt"] #topGrid { grid-template-rows: auto minmax(82px, 24dvh); }
+  body[data-app="hunt"] #qaBox { width: 100%; }
+  body[data-app="hunt"] #choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  body[data-app="hunt"] button.choice {
+    min-width: 0;
+    padding: 6px 8px;
+  }
+  #choices.stacked :is(.choice-word, .choice-meaning) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  @media (min-aspect-ratio: 4/3) {
+    body[data-app="hunt"] #topGrid { grid-template-rows: auto; }
+  }
+  @media (min-aspect-ratio: 4/3) and (min-width: 620px) and (max-height: 540px) {
+    body[data-app="hunt"] #choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
 </head>
 <body class="world-app exam-embedded" data-app="hunt">
 <div id="wrap">

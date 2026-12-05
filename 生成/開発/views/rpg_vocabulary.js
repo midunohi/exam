@@ -180,46 +180,29 @@ function shuffle(a){
 
 function syncChoiceColumns(){
   const box=$('choices');
-  if(!box) return;
-  box.style.removeProperty('--choice-font');
-  box.style.removeProperty('--meaning-font');
+  const button=box.querySelector('button.choice');
+  if(!button || !button.clientWidth) return;
+
+  box.classList.remove('stacked');
   box.style.removeProperty('--word-col');
   box.style.removeProperty('--meaning-col');
-  box.classList.remove('stacked');
 
-  const words=Array.from(box.querySelectorAll('.choice-word'));
-  const meanings=Array.from(box.querySelectorAll('.choice-meaning'));
-  const sampleButton=box.querySelector('button.choice');
-  const sampleMeaning=meanings[0];
-  if(!sampleButton || !sampleMeaning) return;
-
-  const buttonStyle=getComputedStyle(sampleButton);
-  const baseChoiceFont=parseFloat(buttonStyle.fontSize) || 24;
-  const baseMeaningFont=parseFloat(getComputedStyle(sampleMeaning).fontSize) || 18;
-  const maxWord=Math.ceil(Math.max(0, ...words.map(e=>e.scrollWidth)));
-  const maxMeaning=Math.ceil(Math.max(0, ...meanings.map(e=>e.scrollWidth)));
-  const gap=parseFloat(buttonStyle.columnGap) || (matchMedia('(orientation: portrait)').matches ? 8 : 18);
-  const horizontalPadding=(parseFloat(buttonStyle.paddingLeft) || 0) + (parseFloat(buttonStyle.paddingRight) || 0);
-  const available=Math.max(0, box.clientWidth - horizontalPadding - gap);
-  const needed=maxWord + maxMeaning;
-  if(needed > available){
-    const lineAvailable=Math.max(0, box.clientWidth - horizontalPadding);
-    const lineNeeded=Math.max(maxWord, maxMeaning);
-    const scale=lineNeeded > lineAvailable && lineNeeded > 0 ? Math.max(0.58, lineAvailable / lineNeeded) : 1;
+  const widest=selector=>Math.max(...Array.from(box.querySelectorAll(selector), node=>node.scrollWidth));
+  const wordWidth=widest('.choice-word');
+  const meaningWidth=widest('.choice-meaning');
+  const style=getComputedStyle(button);
+  const available=button.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  if(wordWidth + meaningWidth + parseFloat(style.columnGap) + 2 > available){
     box.classList.add('stacked');
-    box.style.setProperty('--choice-font', `${Math.max(14, baseChoiceFont * scale)}px`);
-    box.style.setProperty('--meaning-font', `${Math.max(12, baseMeaningFont * scale)}px`);
-    return;
+  } else {
+    box.style.setProperty('--word-col', wordWidth + 'px');
+    box.style.setProperty('--meaning-col', meaningWidth + 'px');
   }
-  const scale=needed > available && needed > 0 ? Math.max(0.5, available / needed) : 1;
-  const wordCol=Math.ceil(maxWord * scale);
-  const meaningCol=Math.ceil(maxMeaning * scale);
-
-  box.style.setProperty('--choice-font', `${Math.max(12, baseChoiceFont * scale)}px`);
-  box.style.setProperty('--meaning-font', `${Math.max(11, baseMeaningFont * scale)}px`);
-  box.style.setProperty('--word-col', `${wordCol}px`);
-  box.style.setProperty('--meaning-col', `${meaningCol}px`);
 }
+
+// 回転・リサイズやiframeの再表示で選択肢の幅が変わったら列を選び直す。
+const choiceResize = new ResizeObserver(syncChoiceColumns);
+choiceResize.observe($('choices'));
 
 function showGameOver(){
   const qaBox=$('qaBox');
@@ -295,6 +278,7 @@ function nextQuestion(){
     box.appendChild(b);
   });
   ExamView.fitQuestion(qaBox, Q, '#question, .choice-word, .choice-meaning', { beforeFit: syncChoiceColumns });
+  window.scrollTo(0,0);
 }
 
 function playerDmg(){

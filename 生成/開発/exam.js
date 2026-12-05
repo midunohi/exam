@@ -1,6 +1,9 @@
 (() => {
-  const { sources, weights, normalize, draw } = ExamSchedule;
-  const storageKey = 'exam-mixed-rates-v1';
+  const { weights, normalize, draw } = ExamSchedule;
+  const vocabularyOnly = document.body.dataset.mode === 'vocabulary';
+  const sources = vocabularyOnly ? ExamSchedule.sources.filter(({ id }) => id === 'rpg_vocabulary') : ExamSchedule.sources;
+  const title = document.title;
+  const storageKey = vocabularyOnly ? 'game-vocabulary-rates-v1' : 'exam-mixed-rates-v1';
   const get = (id) => document.getElementById(id);
   const questions = get('questions');
   const characterPanel = get('characterPanel');
@@ -24,6 +27,9 @@
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   const rates = normalize(saved);
+  if (vocabularyOnly) for (const id of Object.keys(rates)) {
+    if (id !== 'rpg_vocabulary') rates[id] = 0;
+  }
   let current = draw(rates);
   let characterOpen = false;
 
@@ -62,7 +68,7 @@
     questions.hidden = characterOpen;
     characterPanel.hidden = !characterOpen;
     characterButton.setAttribute('aria-expanded', String(characterOpen));
-    get('heading').textContent = characterOpen ? 'ステータス·設定' : '大学受験 問題集';
+    get('heading').textContent = characterOpen ? 'ステータス·設定' : title;
     get('empty').hidden = current !== null;
 
     const active = characterOpen ? 'rpg_status' : current;
