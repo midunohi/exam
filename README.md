@@ -20,6 +20,6 @@
 
 # ビルド
 
-マイドライブ直下で life\script\build.cmd --exam --no-pause を実行すると、公開ファイルが生成/ に作られる。直下の index.html で出題画面が開く。ビルド時に生成/ 内の素材を参照する入口も更新する。従来の開発/build.cmd からも更新できる。
+マイドライブ直下で life\script\build.cmd --exam --no-pause を実行すると、公開ファイルが生成/ に作られる。直下の index.html で出題画面が開く。ビルド時に生成/ 内の素材を参照する入口も更新する。
 
 数学カード・各科目カード・暗算を「全出題」にも反映する場合は、マイドライブ直下で life\script\build.cmd --exam --recall --no-pause を実行する。
