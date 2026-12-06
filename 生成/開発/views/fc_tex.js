@@ -74,6 +74,7 @@
         await mathJax.typesetPromise(elements);
       }
 
+      const source = document.body.dataset.source;
       let questionLayoutKey;
       FlashcardCore.create({        onComplete: ExamView.complete,
         rewardIcon: "📖",
@@ -83,23 +84,18 @@
           rankWeights: [1],
         },
         getFiles() {
-          if (typeof files_qaMathTree !== "undefined"
-              && Array.isArray(files_qaMathTree)
-              && typeof flattenQaFiles === "function") {
-            return flattenQaFiles(files_qaMathTree);
-          }
           return typeof files_qaMath !== "undefined" && Array.isArray(files_qaMath)
             ? files_qaMath
             : [];
         },
         async loadCategory(name, helpers) {
-          if (name === "stub") throw new Error("qa_tex/files.js にカテゴリがありません");
+          if (name === "stub") throw new Error("出題一覧にカテゴリがありません");
           const base = String(name).replace(/\.js$/i, "");
           const variableBase = base.split(/[\\/]/).pop();
-          await helpers.injectScript(encodeURI(`../qa_tex/${base}.js`));
+          await helpers.injectScript(encodeURI(`../qa_tex/${source}/${base}.js`));
           const items = helpers.readGlobal(`qa_${variableBase}`);
           if (!Array.isArray(items) || !items.length) {
-            throw new Error(`qa_tex/${base}.js にカードがありません`);
+            throw new Error(`qa_tex/${source}/${base}.js にカードがありません`);
           }
           return { category: base, items };
         },

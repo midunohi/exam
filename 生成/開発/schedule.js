@@ -3,7 +3,8 @@ const ExamViews = Object.create(null);
 const ExamSchedule = (() => {
   const weights = Object.freeze([0, 1, 2, 3, 5, 8, 12, 20, 30, 50, 100]);
   const sources = Object.freeze([
-    { id: 'fc_tex', label: '各科目フラッシュカード' },
+    { id: 'fc_tex', label: '数学カード', defaultWeight: 30 },
+    { id: 'fc_subjects', label: '各科目カード', defaultWeight: 5 },
     { id: 'fc_enExamples', label: '英単語・例文' },
     { id: 'speed_reading', label: '英文速読4択' },
     { id: 'flash_mental_math', label: 'フラッシュ暗算' },
@@ -11,9 +12,9 @@ const ExamSchedule = (() => {
   ]);
 
   function normalize(saved, vocabularyOnly = false) {
-    return Object.fromEntries(sources.map(({ id }) => {
+    return Object.fromEntries(sources.map(({ id, defaultWeight = 8 }) => {
       const rate = saved?.[id];
-      return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : weights.indexOf(vocabularyOnly ? 1 : id === 'fc_tex' ? 30 : 8)];
+      return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : weights.indexOf(vocabularyOnly ? 1 : defaultWeight)];
     }));
   }
 

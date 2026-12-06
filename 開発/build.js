@@ -1,1 +1,1 @@
-process.argv.push('--exam'); require('../../../archive/AGENTS/build/main.cjs');
+process.argv.push('--exam'); require('../../../life/AGENTS/build/main.cjs');
