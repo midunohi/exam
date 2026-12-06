@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="img/favicon.png" type="image/png">
   <link rel="stylesheet" href="開発/lib/app_world_ui.css">
+  <link rel="stylesheet" href="開発/lib/rate-menu.css">
   <link rel="stylesheet" href="開発/exam.css">
   <title>大学受験 問題集</title>
   <script defer src="開発/schedule.js"></script>
@@ -14,22 +15,31 @@
   <script defer src="開発/views/flash_mental_math.view.js"></script>
   <script defer src="開発/views/rpg_vocabulary.view.js"></script>
   <script defer src="開発/views/rpg_status.view.js"></script>
+  <script defer src="開発/lib/rate-menu.js"></script>
   <script defer src="開発/exam.js"></script>
 </head>
 <body>
   <header class="toolbar">
     <h1 id="heading">大学受験 問題集</h1>
-    <button class="glass-icon world-glass-thin" id="questionsButton" type="button" aria-label="出題に戻る" title="出題に戻る" aria-controls="questions">
+    <button class="toolbar-icon" id="questionsButton" type="button" aria-label="出題に戻る" title="出題に戻る" aria-controls="questions">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>
     </button>
-    <button class="glass-icon world-glass-thin" id="characterButton" type="button" aria-label="キャラ画面" title="キャラ画面" aria-expanded="false" aria-controls="characterPanel">
+    <button class="toolbar-icon" id="characterButton" type="button" aria-label="キャラ画面" title="キャラ画面" aria-expanded="false" aria-controls="characterPanel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>
     </button>
+    <button class="toolbar-icon" id="rateButton" type="button" aria-label="出題量設定" title="出題量設定" aria-expanded="false" aria-controls="ratePanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v6M15 9v6M7 15v6"/></svg>
+    </button>
   </header>
+  <div id="rateBackdrop" hidden aria-hidden="true"></div>
+  <section id="ratePanel" aria-label="出題量設定" hidden>
+    <div class="rate-menu" id="examRates"></div>
+    <button type="button" id="resetExamRates">デフォルトに戻す</button>
+  </section>
   <main>
     <section id="characterPanel" hidden aria-label="キャラ画面"></section>
     <section id="questions" aria-label="出題">
-      <p id="empty" role="status" hidden>ステータス·設定の出題率を1以上にすると、出題を開始できます。</p>
+      <p id="empty" role="status" hidden>出題量設定でいずれかの形式を1倍以上にすると、出題を開始できます。</p>
     </section>
   </main>
 </body>

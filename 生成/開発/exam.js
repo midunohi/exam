@@ -9,6 +9,9 @@
   const characterPanel = get('characterPanel');
   const questionsButton = get('questionsButton');
   const characterButton = get('characterButton');
+  const rateButton = get('rateButton');
+  const ratePanel = get('ratePanel');
+  const rateBackdrop = get('rateBackdrop');
   // 起動時に一度だけ選び、英単語4択を除く出題画面で共用する。
   const backgrounds = [
     'ダンジョン_洞窟_祭壇.png',
@@ -34,7 +37,7 @@
   let characterOpen = false;
 
   function notify(frame, visible) {
-    frame.contentWindow.postMessage({ type: 'exam-visibility', visible }, '*');
+    frame.contentWindow.postMessage({ type: 'exam-visibility', visible: visible && ratePanel.hidden }, '*');
   }
 
   function mount(id, label, container) {
@@ -43,7 +46,7 @@
     frame.hidden = true;
     frame.addEventListener('load', () => {
       notify(frame, !frame.hidden);
-      if (id === 'rpg_status') {
+      if (id === 'rpg_status' && vocabularyOnly) {
         frame.contentWindow.postMessage({ type: 'exam-rate-options', sources, weights, rates, canReset: !vocabularyOnly }, '*');
       }
     });
@@ -53,6 +56,9 @@
     // iframe の透過に依存せず、起動時に選んだ画像を直接指定する。
     frame.srcdoc = frame.srcdoc.replace('</head>', () =>
       `<style>html{background:#101d30!important}body{background:#101d30 url("${imageUrl}") center/cover no-repeat fixed!important}</style></head>`);
+    if (id === 'rpg_status' && !vocabularyOnly) {
+      frame.srcdoc = frame.srcdoc.replace('</head>', '<style>.statusTabs{display:none}</style></head>');
+    }
     frames.set(id, frame);
     container.append(frame);
   }
@@ -68,7 +74,7 @@
     questions.hidden = characterOpen;
     characterPanel.hidden = !characterOpen;
     characterButton.setAttribute('aria-expanded', String(characterOpen));
-    get('heading').textContent = characterOpen ? 'ステータス·設定' : title;
+    get('heading').textContent = characterOpen ? (vocabularyOnly ? 'ステータス·設定' : 'ステータス') : title;
     get('empty').hidden = current !== null;
 
     const active = characterOpen ? 'rpg_status' : current;
@@ -81,7 +87,54 @@
     }
   }
 
+  function setRatePanel(open) {
+    if (ratePanel.hidden === !open) return;
+    ratePanel.hidden = rateBackdrop.hidden = !open;
+    rateButton.setAttribute('aria-expanded', String(open));
+    const frame = frames.get(characterOpen ? 'rpg_status' : current);
+    if (frame) notify(frame, true);
+  }
+
+  function closeRates() {
+    setRatePanel(false);
+    rateButton.focus();
+  }
+
+  function saveRate(id, level) {
+    rates[id] = level;
+    try { localStorage.setItem(storageKey, JSON.stringify(rates)); } catch {}
+    if (!vocabularyOnly && current === null) {
+      current = draw(rates);
+      render();
+    }
+  }
+
+  if (!vocabularyOnly) {
+    const fields = sources.map(({ id, label }, index) => RateMenu.create({
+      label, index, weights, level: rates[id],
+      onOpen() {
+        characterOpen = false;
+        current = id;
+        render();
+      },
+      onChange: level => saveRate(id, level),
+    }));
+    get('examRates').append(...fields.map(({ item }) => item));
+    rateButton.addEventListener('click', () => setRatePanel(ratePanel.hidden));
+    rateBackdrop.addEventListener('click', closeRates);
+    get('resetExamRates').addEventListener('click', () => {
+      Object.assign(rates, normalize());
+      try { localStorage.removeItem(storageKey); } catch {}
+      fields.forEach(({ update }, index) => update(rates[sources[index].id]));
+      if (current === null) {
+        current = draw(rates);
+        render();
+      }
+    });
+  }
+
   function showQuestions() {
+    setRatePanel(false);
     characterOpen = false;
     if (current === null) current = draw(rates);
     render();
@@ -95,6 +148,7 @@
 
   questionsButton.addEventListener('click', showQuestions);
   characterButton.addEventListener('click', () => {
+    setRatePanel(false);
     if (characterOpen) closeCharacter();
     else {
       characterOpen = true;
@@ -102,21 +156,17 @@
     }
   });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeCharacter();
+    if (event.key !== 'Escape') return;
+    if (ratePanel.hidden) closeCharacter();
+    else closeRates();
   });
   window.addEventListener('message', (event) => {
     if (event.source === frames.get('rpg_status')?.contentWindow) {
       const data = event.data;
-      if (data?.type === 'exam-rate-reset' && !vocabularyOnly) {
-        Object.assign(rates, normalize());
-        try { localStorage.removeItem(storageKey); } catch {}
-        event.source.postMessage({ type: 'exam-rate-options', sources, weights, rates, canReset: true }, '*');
-      }
       if (data?.type === 'exam-escape') closeCharacter();
-      if (data?.type === 'exam-rate-change' && Object.hasOwn(rates, data.id)
+      if (vocabularyOnly && data?.type === 'exam-rate-change' && data.id === 'rpg_vocabulary'
           && Number.isInteger(data.level) && data.level >= 0 && data.level < weights.length) {
-        rates[data.id] = data.level;
-        try { localStorage.setItem(storageKey, JSON.stringify(rates)); } catch {}
+        saveRate(data.id, data.level);
       }
       return;
     }
