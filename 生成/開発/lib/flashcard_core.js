@@ -110,6 +110,11 @@
     }
 
     function pickWeightedFileIndex(files, exceptIndex) {
+      if (config.drawWithReplacement) {
+        let remaining = Math.random() * files.reduce((sum, file) => sum + file.weight, 0);
+        const index = files.findIndex(file => (remaining -= file.weight) < 0);
+        return index === -1 ? files.length - 1 : index;
+      }
       const poolIsInvalid = !state.categoryPool.length
         || state.categoryPool.some((index) => index < 0 || index >= files.length);
       if (poolIsInvalid) state.categoryPool = files.map((_file, index) => index);

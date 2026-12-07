@@ -83,6 +83,7 @@
           dropChance: 1 / 3,
           rankWeights: [1],
         },
+        drawWithReplacement: true,
         getFiles() {
           return typeof files_qaMath !== "undefined" && Array.isArray(files_qaMath)
             ? files_qaMath

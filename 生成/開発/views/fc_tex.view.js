@@ -45,7 +45,7 @@ const cardView = (title, folder) => `<!DOCTYPE html>
     <div id="rewardSlot"></div>
   </main>
 
-  <script src="../qa_tex/${folder}/files.js"></script>
+  <script src="../qa_tex/${folder}/出題量.js"></script>
   <script src="./lib/rpg_progression.js"></script>
   <script src="./lib/rpg_equipment.js"></script>
   <script src="./lib/rpg_study_rewards.js"></script>
