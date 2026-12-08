@@ -1,7 +1,7 @@
 このファイルは上位の AGENTS.md を補足する。
 
 このリポジトリは GitHub Pages 用の静的サイト。画面・出題データ・画像はマイドライブの life/script/build.cmd --exam で生成/ に作る。原本の編集先は README.md を参照する。
-カードの追加・編集は study/数学_一問一答/AGENTS.md と study/各科目_一問一答/AGENTS.md を参照する。
+カードの追加・編集は study/一問一答_数学/AGENTS.md と study/一問一答_各科目/AGENTS.md を参照する。
 サイト入口は index.html。出題と保存の仕様は 仕様/統合出題.md を参照する。
 
 # 画面を変更した場合の確認
