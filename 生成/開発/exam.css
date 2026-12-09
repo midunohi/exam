@@ -75,7 +75,6 @@ iframe { display: block; border: 0; }
   backdrop-filter: blur(8px);
 }
 
-body[data-mode="vocabulary"] #rateButton { display: none; }
 #rateBackdrop { position: fixed; inset: 0; z-index: 2; }
 #ratePanel {
   position: fixed;

@@ -4,7 +4,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
 <script src="../開発/view-bridge.js"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ステータス·設定</title>
+<title>ステータス</title>
 <style>
   :root{
     --fg:#e5e7eb;
@@ -80,8 +80,12 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     flex-direction:column;
     border-right:1px solid var(--status-line);
   }
-  .portraitClass{display:flex;align-items:center;gap:.4rem;margin:.15rem 0 .4rem;font-size:.8rem}
-  .portraitClass select{min-width:0;max-width:100%;min-height:2rem;font:inherit;color:inherit;background:#172335;border:1px solid var(--status-line);border-radius:5px}
+  .characterHeader{display:flex;align-items:center;justify-content:space-between;gap:.35rem;min-width:0}
+  .characterHeader .sectionHeading{position:static;margin:0;flex-shrink:0}
+  .portraitClass{display:flex;align-items:center;gap:.25rem;min-width:0;color:var(--world-muted);font-size:.75rem}
+  .portraitClass label{flex-shrink:0}
+  .portraitClass select{min-width:0;max-width:100%;min-height:1.8rem;padding:.15rem .25rem;border:1px solid rgba(226,232,240,.2);border-radius:6px;background:rgba(12,24,38,.24);color:var(--world-fg);color-scheme:dark;font:inherit}
+  .portraitClass select:focus-visible{outline:1px solid var(--world-fg)}
   .avatarWrap{
     flex:1;
     display:flex;
@@ -322,79 +326,44 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     padding-top: 48px !important;
   }
   #panel {
-    height: max(320px, calc(100svh - 100px));
+    height: max(320px, calc(100svh - 56px));
     max-height: none;
   }
-  .rateSettings {
-    width: min(100%, 960px);
-    padding: 8px 12px 0;
-    border-radius: 10px;
-    font-size: 13px;
+  .statusLayout>.characterSection{padding-top:8px}
+  @media (max-width:480px) and (orientation:portrait){
+    .statusLayout{grid-template-columns:minmax(175px,1fr) minmax(0,1fr)}
+    .characterHeader .sectionHeading{font-size:8px;letter-spacing:.08em}
+    .portraitClass{font-size:.68rem;gap:.2rem}
+    .portraitClass select{width:7em}
   }
-  [hidden] { display: none !important; }
-  .statusTabs {
-    display: flex;
-    width: min(100%, 960px);
-    gap: 4px;
-  }
-  .statusTabs button {
-    min-height: 34px;
-    padding: 4px 12px;
-    border-radius: 8px;
-    color: var(--world-muted);
-    cursor: pointer;
-    font-size: 13px;
-  }
-  .statusTabs button[aria-selected="true"] {
-    color: var(--world-fg);
-    border-color: var(--world-line);
-    background: rgba(8, 27, 45, .46);
-  }
-  .rateSettings p { margin: 0 0 7px; color: var(--world-muted); }
-  #rates { display: grid; gap: 4px; padding-bottom: 10px; }
-  #resetRates { min-height: 44px; margin-bottom: 10px; padding: 4px 12px; border-radius: 8px; color: var(--world-fg); font: inherit; cursor: pointer; }
-  #rates label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-  #rates select {
-    min-height: 34px;
-    border: 1px solid var(--world-line);
-    border-radius: 6px;
-    padding: 3px 6px;
-    background: rgba(3, 14, 30, .78);
-    color: var(--world-fg);
-    color-scheme: dark;
-    font: inherit;
+  @media (max-width:340px) and (orientation:portrait){
+    .statusLayout>.characterSection{padding-inline:8px}
+    .statsSection .row{grid-template-columns:24px minmax(0,1fr) 42px;gap:3px}
+    .statsSection .pill{padding-inline:3px}
   }
 </style>
 </head>
 
 <body class="world-app" data-app="status">
 <div class="page">
-  <div class="statusTabs" role="tablist" aria-label="キャラ画面">
-    <button type="button" class="world-glass-thin" id="statusTab" role="tab" aria-selected="true" aria-controls="panel">ステータス</button>
-    <button type="button" class="world-glass-thin" id="ratesTab" role="tab" aria-selected="false" aria-controls="ratesPanel" tabindex="-1">出題率</button>
-  </div>
-  <section class="rateSettings world-glass-thin" id="ratesPanel" role="tabpanel" aria-labelledby="ratesTab" tabindex="0" hidden>
-    <p>0は出題なし。変更は次の抽選から反映します。</p>
-    <div id="rates"></div>
-    <button type="button" class="world-glass-thin" id="resetRates" hidden>デフォルトに戻す</button>
-  </section>
-
-  <section id="panel" role="tabpanel" aria-labelledby="statusTab" tabindex="0">
+  <section id="panel" aria-label="ステータス">
     <div class="statusLayout">
       <section class="categorySection characterSection" aria-labelledby="characterTitle">
-        <h2 id="characterTitle" class="sectionHeading">CHARACTER</h2>
-        <div class="portraitClass">
-          <label for="portraitClass">外見</label>
-          <select id="portraitClass">
-            <option>ファイター</option>
-            <option>ウィザード</option>
-            <option>ナイト</option>
-            <option>レンジャー</option>
-            <option>ローグ</option>
-            <option>クレリック</option>
-            <option>アルケミスト</option>
-          </select>
-        </label>
+        <div class="characterHeader">
+          <h2 id="characterTitle" class="sectionHeading">CHARACTER</h2>
+          <div class="portraitClass">
+            <label for="portraitClass">クラス</label>
+            <select id="portraitClass">
+              <option>ファイター</option>
+              <option>ウィザード</option>
+              <option>ナイト</option>
+              <option>レンジャー</option>
+              <option>ローグ</option>
+              <option>クレリック</option>
+              <option>アルケミスト</option>
+            </select>
+          </div>
+        </div>
         <div class="avatarWrap">
           <div class="avatar">
             <img id="portraitImage" src="../キャラ画像/png/ファイター.png" alt="ファイター">
@@ -453,6 +422,5 @@ ExamViews.rpg_status = `<!DOCTYPE html>
 <script src="./lib/rpg_progression.js"></script>
 <script src="./lib/rpg_equipment.js"></script>
 <script src="../開発/views/rpg_status.js"></script>
-<script src="../開発/views/rate-settings.js"></script>
 </body>
 </html>`;

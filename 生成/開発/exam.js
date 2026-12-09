@@ -33,10 +33,16 @@
     + '<script src="' + escapeAttribute(ExamAssets.url('exam-assets.js', base)) + '"><\/script>';
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
-  const rates = normalize(saved, vocabularyOnly);
-  if (vocabularyOnly) for (const id of Object.keys(rates)) {
-    if (id !== 'rpg_vocabulary') rates[id] = 0;
+  function readRates(value) {
+    const result = normalize(value, vocabularyOnly);
+    if (vocabularyOnly) {
+      for (const id of Object.keys(result)) {
+        if (id !== 'rpg_vocabulary') result[id] = 0;
+      }
+    }
+    return result;
   }
+  const rates = readRates(saved);
   let current = draw(rates);
   let characterOpen = false;
 
@@ -50,9 +56,6 @@
     frame.hidden = true;
     frame.addEventListener('load', () => {
       notify(frame, !frame.hidden);
-      if (id === 'rpg_status' && vocabularyOnly) {
-        frame.contentWindow.postMessage({ type: 'exam-rate-options', sources, weights, rates, canReset: !vocabularyOnly }, '*');
-      }
     });
     frame.srcdoc = ExamViews[id]
       .replace(/\b(src|href)="([^":#]+)"/g, (attribute, name, value) =>
@@ -60,13 +63,11 @@
       .replace('<head>', () => '<head>' + frameAssets);
     const imageUrl = id === 'rpg_status' ? statusBackgroundUrl
       : id === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl;
-    const imageFit = id === 'rpg_vocabulary' ? 'contain' : 'cover';
-    // iframe の透過に依存せず、起動時に選んだ画像を直接指定する。
-    frame.srcdoc = frame.srcdoc.replace('</head>', () =>
-      `<style>html{background:#101d30!important}body{background:#101d30 url("${imageUrl}") center/${imageFit} no-repeat fixed!important}</style></head>`);
-    if (id === 'rpg_status' && !vocabularyOnly) {
-      frame.srcdoc = frame.srcdoc.replace('</head>', '<style>.statusTabs{display:none}</style></head>');
-    }
+    // 戦闘背景は内容の高さにかかわらず、iframe全体を基準に収める。
+    const frameBackground = id === 'rpg_vocabulary'
+      ? 'html{background:#101d30 url("' + imageUrl + '") center/contain no-repeat fixed!important}body{background:transparent!important}'
+      : 'html{background:#101d30!important}body{background:#101d30 url("' + imageUrl + '") center/cover no-repeat fixed!important}';
+    frame.srcdoc = frame.srcdoc.replace('</head>', () => '<style>' + frameBackground + '</style></head>');
     frames.set(id, frame);
     container.append(frame);
   }
@@ -78,12 +79,14 @@
       mount('rpg_status', 'キャラ画面', characterPanel);
     }
 
-    document.body.style.backgroundImage = `url("${characterOpen ? statusBackgroundUrl : current === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl}")`;
-    document.body.style.backgroundSize = !characterOpen && current === 'rpg_vocabulary' ? 'contain' : 'cover';
+    const battleScreen = !characterOpen && (vocabularyOnly || current === 'rpg_vocabulary');
+    const activeBackground = characterOpen ? statusBackgroundUrl : battleScreen ? battleBackgroundUrl : backgroundUrl;
+    document.body.style.backgroundImage = `url("${activeBackground}")`;
+    document.body.style.backgroundSize = battleScreen ? 'contain' : 'cover';
     questions.hidden = characterOpen;
     characterPanel.hidden = !characterOpen;
     characterButton.setAttribute('aria-expanded', String(characterOpen));
-    get('heading').textContent = characterOpen ? (vocabularyOnly ? 'ステータス·設定' : 'ステータス') : title;
+    get('heading').textContent = characterOpen ? 'ステータス' : title;
     get('empty').hidden = current !== null;
 
     const active = characterOpen ? 'rpg_status' : current;
@@ -112,35 +115,33 @@
   function saveRate(id, level) {
     rates[id] = level;
     try { localStorage.setItem(storageKey, JSON.stringify(rates)); } catch {}
-    if (!vocabularyOnly && current === null) {
+    if (current === null) {
       current = draw(rates);
       render();
     }
   }
 
-  if (!vocabularyOnly) {
-    const fields = sources.map(({ id, label }, index) => RateMenu.create({
-      label, index, weights, level: rates[id],
-      onOpen() {
-        characterOpen = false;
-        current = id;
-        render();
-      },
-      onChange: level => saveRate(id, level),
-    }));
-    get('examRates').append(...fields.map(({ item }) => item));
-    rateButton.addEventListener('click', () => setRatePanel(ratePanel.hidden));
-    rateBackdrop.addEventListener('click', closeRates);
-    get('resetExamRates').addEventListener('click', () => {
-      Object.assign(rates, normalize());
-      try { localStorage.removeItem(storageKey); } catch {}
-      fields.forEach(({ update }, index) => update(rates[sources[index].id]));
-      if (current === null) {
-        current = draw(rates);
-        render();
-      }
-    });
-  }
+  const fields = sources.map(({ id, label }, index) => RateMenu.create({
+    label, index, weights, level: rates[id],
+    onOpen() {
+      characterOpen = false;
+      current = id;
+      render();
+    },
+    onChange: level => saveRate(id, level),
+  }));
+  get('examRates').append(...fields.map(({ item }) => item));
+  rateButton.addEventListener('click', () => setRatePanel(ratePanel.hidden));
+  rateBackdrop.addEventListener('click', closeRates);
+  get('resetExamRates').addEventListener('click', () => {
+    Object.assign(rates, readRates());
+    try { localStorage.removeItem(storageKey); } catch {}
+    fields.forEach(({ update }, index) => update(rates[sources[index].id]));
+    if (current === null) {
+      current = draw(rates);
+      render();
+    }
+  });
 
   function showQuestions() {
     setRatePanel(false);
@@ -173,10 +174,6 @@
     if (event.source === frames.get('rpg_status')?.contentWindow) {
       const data = event.data;
       if (data?.type === 'exam-escape') closeCharacter();
-      if (vocabularyOnly && data?.type === 'exam-rate-change' && data.id === 'rpg_vocabulary'
-          && Number.isInteger(data.level) && data.level >= 0 && data.level < weights.length) {
-        saveRate(data.id, data.level);
-      }
       return;
     }
     if (event.data?.type !== 'exam-complete' || event.source !== frames.get(current)?.contentWindow) return;
