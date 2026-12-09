@@ -31,7 +31,7 @@ ExamViews.fc_enExamples = `<!DOCTYPE html>
     <div id="rewardSlot"></div>
   </main>
 
-  <script src="../qa_en_examples/files.js"></script>
+  <script src="../英単語例文/出題量.js"></script>
   <script src="./lib/rpg_progression.js"></script>
   <script src="./lib/rpg_equipment.js"></script>
   <script src="./lib/rpg_study_rewards.js"></script>

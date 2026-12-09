@@ -21,7 +21,7 @@ ExamViews.speed_reading = `<!DOCTYPE html>
       min-height: 100%;
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-      background: url("../img/フラッシュカード背景/廃墟_遺跡_川.png");
+      background: url("../背景画像/png/廃墟_遺跡_川.png");
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -305,7 +305,7 @@ ExamViews.speed_reading = `<!DOCTYPE html>
   </style>
   <link rel="stylesheet" href="./lib/app_world_ui.css" />
   <link rel="stylesheet" href="./lib/flashcard_shared.css" />
-  <script src="../qa_speed_reading/files.js"></script>
+  <script src="../英語速読4択/出題量.js"></script>
   <script src="./lib/rpg_progression.js"></script>
 <script src="./lib/rpg_equipment.js"></script>
   <script src="./lib/rpg_study_rewards.js"></script>

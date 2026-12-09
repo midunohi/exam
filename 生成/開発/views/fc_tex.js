@@ -93,10 +93,10 @@
           if (name === "stub") throw new Error("出題一覧にカテゴリがありません");
           const base = String(name).replace(/\.js$/i, "");
           const variableBase = base.split(/[\\/]/).pop();
-          await helpers.injectScript(encodeURI(`../qa_tex/${source}/${base}.js`));
+          await helpers.injectScript(encodeURI(`../${source}/${base}.js`));
           const items = helpers.readGlobal(`qa_${variableBase}`);
           if (!Array.isArray(items) || !items.length) {
-            throw new Error(`qa_tex/${source}/${base}.js にカードがありません`);
+            throw new Error(`${source}/${base}.js にカードがありません`);
           }
           return { category: base, items };
         },

@@ -24,11 +24,26 @@ const FALLBACK_WORDS=[
   ['increase','増える、増やす'],['reduce','減らす'],['gather','集める'],['explore','探索する'],
   ['defeat','打ち倒す'],['guard','守る'],['release','解放する'],['vanish','消える']
 ];
-const FALLBACK_MONSTERS=[
-  {id:'ash_wyrm',ja:'アッシュ・ワーム'},{id:'dust_lizard',ja:'ダスト・リザード'},{id:'ember_golem',ja:'エンバー・ゴーレム'},{id:'night_siren',ja:'ナイト・サイレン'}
+const MONSTERS = [
+  {
+    "id": "メドウスライム",
+    "ja": "メドウスライム"
+  },
+  {
+    "id": "モスウルフ",
+    "ja": "モスウルフ"
+  },
+  {
+    "id": "ストーンゴーレム",
+    "ja": "ストーンゴーレム"
+  },
+  {
+    "id": "アーカイブウィスプ",
+    "ja": "アーカイブウィスプ"
+  }
 ];
 
-let words=[], MONSTERS=[], enemy=null, Q=null;
+let quiz, enemy=null, Q=null;
 
 const state={
   total:0,   // 累計EXP（保存）
@@ -38,9 +53,7 @@ const state={
   // モンスター順
   mi:0,
   // 敵Lv：初期は常に1
-  enemyLv:1,
-
-  used:new Set()
+  enemyLv:1
 };
 
 function save(){ progression.writeTotalExp(state.total); }
@@ -115,14 +128,10 @@ function gainExp(x){
   render();
 }
 
-async function loadMonsters(){
-  MONSTERS=FALLBACK_MONSTERS;
-}
-
 function setEnemyImage(mon){
   const img=$('enemyImg');
   img.style.display='block';
-  img.src=`../img/モンスター/${mon.id}.png`;
+  img.src=`../モンスター画像/png/${mon.id}.png`;
   img.alt=mon.ja;
   img.onerror=()=>img.style.display='none';
 }
@@ -135,7 +144,7 @@ function updateEnemy(){
 // 敵の初期出現Lv：max(1, lv-10)
 // 倒すごとに enemyLv++（常に1ずつ上昇）
 function spawnEnemy(){
-  const mon = MONSTERS[state.mi % MONSTERS.length] || FALLBACK_MONSTERS[0];
+  const mon = MONSTERS[state.mi];
   state.mi = (state.mi+1) % MONSTERS.length;
 
   const L = state.enemyLv;
@@ -149,7 +158,7 @@ function spawnEnemy(){
     xp: 6 + Math.floor(L*1.2)
   };
 
-  $('enemyName').textContent=`Lv${enemy.level}`;
+  $('enemyName').textContent=enemy.name+' Lv'+enemy.level;
   setEnemyImage(mon);
   updateEnemy();
   beginLogLine();
@@ -158,24 +167,17 @@ function spawnEnemy(){
 
 async function loadWords(){
   try{
-    await injectScript('../qa_en_ja/categories.js');
-    const filesRaw=safeGlobalEval('files_enJa');
-    const files=Array.isArray(filesRaw)?filesRaw:[];
-    if(!files.length) throw 0;
-    await Promise.all(files.map(n=>injectScript(encodeURI(`../qa_en_ja/${n}.js`))));
-    const all=files.flatMap(n=>{
-      const data=safeGlobalEval(`enJa_${String(n).replace(/[^A-Za-z0-9_$]/g,'_')}`);
-      return Array.isArray(data)?data:[];
-    });
-    const normalized=all.filter(v=>Array.isArray(v) && typeof v[0]==='string' && typeof v[1]==='string');
-    if(!normalized.length) throw 0;
-    words=normalized;
-  }catch(e){ words=FALLBACK_WORDS; }
-}
-
-function shuffle(a){
-  for(let i=a.length-1;i>0;i--){ const j=R(i+1); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
+    await injectScript('../英単語4択/出題量.js');
+    const files=safeGlobalEval('files_enJa');
+    if(!Array.isArray(files) || !files.length) throw new Error('出題量の登録がありません');
+    const groups=await Promise.all(files.map(async ([name, weight])=>{
+      await injectScript(encodeURI('../英単語4択/'+name+'.js'));
+      return { weight, entries: safeGlobalEval('enJa_'+name) };
+    }));
+    quiz=VocabularyQuiz.create(groups);
+  }catch{
+    quiz=VocabularyQuiz.create([{ weight: 1, entries: FALLBACK_WORDS }]);
+  }
 }
 
 function syncChoiceColumns(){
@@ -243,23 +245,8 @@ function nextQuestion(){
   qaBox.onclick=null;
   const box=$('choices');
   box.classList.remove('game-over');
-  if(!words.length){ $('question').textContent='単語データがありません'; $('choices').innerHTML=''; return; }
-
-  const idxs=words.map((_,i)=>i).filter(i=>!state.used.has(i));
-  if(!idxs.length){ state.used.clear(); return nextQuestion(); }
-
-  const pick=idxs[R(idxs.length)];
-  state.used.add(pick);
-  const q=words[pick];
-
-  const correct=q[0];
-  const set=new Set([correct]);
-  while(set.size<4 && set.size<words.length) set.add(words[R(words.length)][0]);
-
-  const meanings=new Map();
-  words.forEach(v=>meanings.set(v[0], v[1]));
-
-  Q={ja:q[1], ans:correct, ch:shuffle([...set]), meanings};
+  Q=quiz?.next();
+  if(!Q){ $('question').textContent='単語データがありません'; box.replaceChildren(); return; }
 
   $('question').textContent=`「${Q.ja}」の英語は？`;
   box.innerHTML='';
@@ -272,7 +259,7 @@ function nextQuestion(){
     word.textContent=w;
     const meaning=document.createElement('span');
     meaning.className='choice-meaning';
-    meaning.textContent=Q.meanings.get(w) || '';
+    meaning.textContent=w===Q.ans ? Q.ja : Q.meanings.get(w) || '';
     b.append(word, meaning);
     b.onclick=()=>answer(w);
     box.appendChild(b);
@@ -363,14 +350,9 @@ function init(){
   state.hp = state.maxHP; // HPは開始時全快（保存しない）
   render();
 
-  loadMonsters().then(()=>{
-    const idx = MONSTERS.findIndex(m=>m?.id==='dust_lizard');
-    state.mi = idx>=0 ? idx : 0;
-
-    loadWords().then(()=>{
-      spawnEnemy();
-      nextQuestion();
-    });
+  loadWords().then(()=>{
+    spawnEnemy();
+    nextQuestion();
   });
 }
 

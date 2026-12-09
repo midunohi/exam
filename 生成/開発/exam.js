@@ -20,11 +20,11 @@
     '廃墟_遺跡_川.png',
   ];
   const background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-  const backgroundUrl = new URL(`img/フラッシュカード背景/${background}`, document.baseURI).href;
-  const statusBackgrounds = ['初期村_広場_昼.png', '街_農場_夜.png'];
+  const backgroundUrl = new URL(`背景画像/png/${background}`, document.baseURI).href;
+  const statusBackgrounds = ['初期村_広場_昼_ステータス.png', '街_農場_夜.png'];
   const statusBackground = statusBackgrounds[Math.floor(Math.random() * statusBackgrounds.length)];
-  const statusBackgroundUrl = new URL(`img/ステータス·設定背景/${statusBackground}`, document.baseURI).href;
-  const battleBackgroundUrl = new URL('img/RPG戦闘背景/bg_rpg_field.png', document.baseURI).href;
+  const statusBackgroundUrl = new URL(`背景画像/png/${statusBackground}`, document.baseURI).href;
+  const battleBackgroundUrl = new URL('背景画像/png/戦闘_森の小道_夜.png', document.baseURI).href;
   const frames = new Map();
   const base = new URL('開発/', document.baseURI).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   let saved;

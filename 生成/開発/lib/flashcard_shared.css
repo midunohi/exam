@@ -42,11 +42,11 @@ body[data-flashcard-app] {
 }
 
 body[data-app="fc-tex"] {
-  --flashcard-background: url("../../img/フラッシュカード背景/フィールド_草原_夜.png");
+  --flashcard-background: url("../../背景画像/png/フィールド_草原_夜.png");
 }
 
 body[data-app="fc-en"] {
-  --flashcard-background: url("../../img/フラッシュカード背景/ダンジョン_洞窟.png");
+  --flashcard-background: url("../../背景画像/png/ダンジョン_洞窟.png");
 }
 
 body[data-flashcard-app]::before,

@@ -82,10 +82,10 @@
         },
         async loadCategory(name, helpers) {
           const base = normalizeBaseName(name);
-          if (!ExamView.embeddedQuestions) await helpers.injectScript(encodeURI(`../qa_en_examples/${base}.js`));
+          if (!ExamView.embeddedQuestions) await helpers.injectScript(encodeURI(`../英単語例文/${base}.js`));
           const raw = helpers.readGlobal(`enExamples_${helpers.toVariableSuffix(base)}`);
           const items = toDataset(raw);
-          if (!items.length) throw new Error(`qa_en_examples/${base}.js にカードがありません`);
+          if (!items.length) throw new Error(`英単語例文/${base}.js にカードがありません`);
           return { category: base, items };
         },
         getFallback(error, context) {

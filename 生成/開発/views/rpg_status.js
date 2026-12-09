@@ -100,3 +100,10 @@ for (const tab of statusTabs) {
     statusTabs[next].focus();
   });
 }
+
+const portraitClass = $('portraitClass');
+const portraitImage = $('portraitImage');
+portraitClass.addEventListener('change', () => {
+  portraitImage.src = '../キャラ画像/png/' + portraitClass.value + '.png';
+  portraitImage.alt = portraitClass.value;
+});

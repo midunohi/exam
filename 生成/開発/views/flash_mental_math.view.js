@@ -6,7 +6,7 @@ ExamViews.flash_mental_math = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>フラッシュ暗算</title>
 <style>
-  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:url("../img/フラッシュカード背景/ダンジョン_洞窟_祭壇.png");background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;color:#eef2ff;text-shadow:0 2px 5px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.65)}
+  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:url("../背景画像/png/ダンジョン_洞窟_祭壇.png");background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;color:#eef2ff;text-shadow:0 2px 5px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.65)}
   .page{position:relative;width:100%;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding-top:4px}
   .topbar{width:min(500px,90vw);display:flex;align-items:center;justify-content:space-between}
   .center{flex:1;width:100%;display:flex;align-items:center;justify-content:center}
@@ -80,7 +80,7 @@ ExamViews.flash_mental_math = `<!doctype html>
   </div>
 </div>
 
-<script src="../開発/views/flash_mental_math.questions.js"></script>
+<script src="../フラッシュ暗算/フラッシュ暗算.js"></script>
 <script src="../開発/views/flash_mental_math.js"></script>
 </body>
 </html>`;

@@ -27,7 +27,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     min-height:100vh;
     min-height:100dvh;
     padding:8px;
-    background-image:url('../img/ステータス·設定背景/街_農場_夜.png');
+    background-image:url('../背景画像/png/街_農場_夜.png');
     background-size:cover;
     background-position:center;
     background-repeat:no-repeat;
@@ -80,6 +80,8 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     flex-direction:column;
     border-right:1px solid var(--status-line);
   }
+  .portraitClass{display:flex;align-items:center;gap:.4rem;margin:.15rem 0 .4rem;font-size:.8rem}
+  .portraitClass select{min-width:0;max-width:100%;min-height:2rem;font:inherit;color:inherit;background:#172335;border:1px solid var(--status-line);border-radius:5px}
   .avatarWrap{
     flex:1;
     display:flex;
@@ -94,7 +96,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     background:rgba(2,6,23,.14);
     box-shadow:0 14px 34px rgba(0,0,0,.24);
   }
-  .avatar img{display:block;width:100%;height:100%;object-fit:cover}
+  .avatar img{display:block;width:100%;height:100%;object-fit:contain}
   .detailsColumn{min-width:0}
   .statsSection{border-bottom:1px solid var(--status-line)}
   .meta{
@@ -232,7 +234,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
   .itemBag{grid-area:bag;border:0}
   .avatarWrap{width:100%;height:100%;min-height:0}
   .avatar{width:100%;height:100%;max-width:100%;aspect-ratio:auto}
-  .avatar img{object-fit:cover}
+  .avatar img{object-fit:contain}
 
   /* Tall and square-ish: CHARACTER | STATUS / EQUIPMENT | ITEM BAG. */
   @media (max-aspect-ratio:4/3){
@@ -381,9 +383,21 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     <div class="statusLayout">
       <section class="categorySection characterSection" aria-labelledby="characterTitle">
         <h2 id="characterTitle" class="sectionHeading">CHARACTER</h2>
+        <div class="portraitClass">
+          <label for="portraitClass">外見</label>
+          <select id="portraitClass">
+            <option>ファイター</option>
+            <option>ウィザード</option>
+            <option>ナイト</option>
+            <option>レンジャー</option>
+            <option>ローグ</option>
+            <option>クレリック</option>
+            <option>アルケミスト</option>
+          </select>
+        </label>
         <div class="avatarWrap">
           <div class="avatar">
-            <img src="../img/rpg_player_character.png" alt="プレイヤーキャラクター">
+            <img id="portraitImage" src="../キャラ画像/png/ファイター.png" alt="ファイター">
           </div>
         </div>
       </section>
