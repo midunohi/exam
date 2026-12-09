@@ -27,7 +27,7 @@
     if (loadedScripts.has(src)) return loadedScripts.get(src);
     const request = new Promise((resolve, reject) => {
       const script = global.document.createElement("script");
-      script.src = src;
+      script.src = typeof ExamAssets === 'undefined' ? src : ExamAssets.url(src);
       script.async = true;
       script.onload = () => resolve(true);
       script.onerror = () => {

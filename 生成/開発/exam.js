@@ -20,13 +20,17 @@
     '廃墟_遺跡_川.png',
   ];
   const background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-  const backgroundUrl = new URL(`背景画像/png/${background}`, document.baseURI).href;
+  const backgroundUrl = ExamAssets.url('背景画像/png/' + background);
   const statusBackgrounds = ['初期村_広場_昼_ステータス.png', '街_農場_夜.png'];
   const statusBackground = statusBackgrounds[Math.floor(Math.random() * statusBackgrounds.length)];
-  const statusBackgroundUrl = new URL(`背景画像/png/${statusBackground}`, document.baseURI).href;
-  const battleBackgroundUrl = new URL('背景画像/png/戦闘_森の小道_夜.png', document.baseURI).href;
+  const statusBackgroundUrl = ExamAssets.url('背景画像/png/' + statusBackground);
+  const battleBackgroundUrl = ExamAssets.url('背景画像/png/戦闘_森の小道_夜.png');
   const frames = new Map();
-  const base = new URL('開発/', document.baseURI).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  const base = new URL('開発/', document.baseURI).href;
+  const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  const frameAssets = '<base href="' + escapeAttribute(base) + '">'
+    + (ExamAssets.version ? '<meta name="exam-asset-version" content="' + escapeAttribute(ExamAssets.version) + '">' : '')
+    + '<script src="' + escapeAttribute(ExamAssets.url('exam-assets.js', base)) + '"><\/script>';
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   const rates = normalize(saved, vocabularyOnly);
@@ -50,12 +54,16 @@
         frame.contentWindow.postMessage({ type: 'exam-rate-options', sources, weights, rates, canReset: !vocabularyOnly }, '*');
       }
     });
-    frame.srcdoc = ExamViews[id].replace('<head>', () => '<head><base href="' + base + '">');
+    frame.srcdoc = ExamViews[id]
+      .replace(/\b(src|href)="([^":#]+)"/g, (attribute, name, value) =>
+        name + '="' + escapeAttribute(ExamAssets.url(value, base)) + '"')
+      .replace('<head>', () => '<head>' + frameAssets);
     const imageUrl = id === 'rpg_status' ? statusBackgroundUrl
       : id === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl;
+    const imageFit = id === 'rpg_vocabulary' ? 'contain' : 'cover';
     // iframe の透過に依存せず、起動時に選んだ画像を直接指定する。
     frame.srcdoc = frame.srcdoc.replace('</head>', () =>
-      `<style>html{background:#101d30!important}body{background:#101d30 url("${imageUrl}") center/cover no-repeat fixed!important}</style></head>`);
+      `<style>html{background:#101d30!important}body{background:#101d30 url("${imageUrl}") center/${imageFit} no-repeat fixed!important}</style></head>`);
     if (id === 'rpg_status' && !vocabularyOnly) {
       frame.srcdoc = frame.srcdoc.replace('</head>', '<style>.statusTabs{display:none}</style></head>');
     }
@@ -71,6 +79,7 @@
     }
 
     document.body.style.backgroundImage = `url("${characterOpen ? statusBackgroundUrl : current === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl}")`;
+    document.body.style.backgroundSize = !characterOpen && current === 'rpg_vocabulary' ? 'contain' : 'cover';
     questions.hidden = characterOpen;
     characterPanel.hidden = !characterOpen;
     characterButton.setAttribute('aria-expanded', String(characterOpen));

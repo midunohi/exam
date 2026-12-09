@@ -371,7 +371,7 @@ const fallbackPassages = [
     function injectScript(src) {
       return new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = src;
+        script.src = typeof ExamAssets === 'undefined' ? src : ExamAssets.url(src);
         script.async = true;
         script.onload = resolve;
         script.onerror = () => reject(new Error(`load failed: ${src}`));

@@ -74,7 +74,7 @@ function injectScript(src){
       return;
     }
     const s=document.createElement('script');
-    s.src=src;
+    s.src=ExamAssets.url(src);
     s.async=true;
     s.onload=()=>{
       window.__examLoadedScripts[src]=true;
@@ -131,7 +131,7 @@ function gainExp(x){
 function setEnemyImage(mon){
   const img=$('enemyImg');
   img.style.display='block';
-  img.src=`../モンスター画像/png/${mon.id}.png`;
+  img.src=ExamAssets.url(`../モンスター画像/png/${mon.id}.png`);
   img.alt=mon.ja;
   img.onerror=()=>img.style.display='none';
 }

@@ -38,7 +38,7 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
   html,body{
     margin:0;
     font-family:system-ui,-apple-system,Segoe UI,Roboto,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif;
-    background:#0b1a33 url('../背景画像/png/戦闘_森の小道_夜.png') no-repeat center top/cover;
+    background:#0b1a33 url('../背景画像/png/戦闘_森の小道_夜.png') no-repeat center/contain;
     color:#fff;
     text-shadow:0 2px 5px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.65);
   }

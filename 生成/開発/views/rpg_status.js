@@ -104,6 +104,6 @@ for (const tab of statusTabs) {
 const portraitClass = $('portraitClass');
 const portraitImage = $('portraitImage');
 portraitClass.addEventListener('change', () => {
-  portraitImage.src = '../キャラ画像/png/' + portraitClass.value + '.png';
+  portraitImage.src = ExamAssets.url('../キャラ画像/png/' + portraitClass.value + '.png');
   portraitImage.alt = portraitClass.value;
 });
