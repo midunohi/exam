@@ -81,7 +81,9 @@
 
 const portraitClass = $('portraitClass');
 const portraitImage = $('portraitImage');
-portraitClass.addEventListener('change', () => {
+function updatePortrait() {
   portraitImage.src = ExamAssets.url('../キャラ画像/png/' + portraitClass.value + '.png');
   portraitImage.alt = portraitClass.value;
-});
+}
+portraitClass.addEventListener('change', updatePortrait);
+updatePortrait();
