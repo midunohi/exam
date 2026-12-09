@@ -3,10 +3,10 @@ const ExamViews = Object.create(null);
 const ExamSchedule = (() => {
   const weights = Object.freeze([0, 1, 2, 3, 5, 8, 12, 20, 30, 50, 100]);
   const sources = Object.freeze([
-    { id: 'fc_tex', label: '数学カード', defaultWeight: 30 },
-    { id: 'fc_subjects', label: '各科目カード', defaultWeight: 5 },
-    { id: 'fc_enExamples', label: '英単語・例文' },
-    { id: 'speed_reading', label: '英文速読4択' },
+    { id: 'fc_tex', label: '一問一答_数学', defaultWeight: 30 },
+    { id: 'fc_subjects', label: '一問一答_各科目', defaultWeight: 5 },
+    { id: 'fc_enExamples', label: '英単語例文' },
+    { id: 'speed_reading', label: '英語速読4択' },
     { id: 'flash_mental_math', label: 'フラッシュ暗算' },
     { id: 'rpg_vocabulary', label: '英単語4択' },
   ]);

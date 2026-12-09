@@ -53,6 +53,6 @@ const cardView = (title, folder) => `<!DOCTYPE html>
   <script src="../開発/views/fc_tex.js"></script>
 </body>
 </html>`;
-ExamViews.fc_tex = cardView("数学カード", "一問一答_数学");
-ExamViews.fc_subjects = cardView("各科目カード", "一問一答_各科目");
+ExamViews.fc_tex = cardView("一問一答_数学", "一問一答_数学");
+ExamViews.fc_subjects = cardView("一問一答_各科目", "一問一答_各科目");
 })();

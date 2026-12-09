@@ -60,7 +60,7 @@ body[data-app="fc-tex"] .qa{
 }
 body[data-app="fc-tex"] .card-section + .card-section{border-top-color:rgba(124,255,178,.22)}
 
-/* 英単語・例文：一枚の学習面を区切り線で分割 */
+/* 英単語例文：一枚の学習面を区切り線で分割 */
 body[data-app="fc-en"] .page{width:100%;padding-inline:16px}
 body[data-app="fc-en"] .card{
   width:min(960px,calc(100vw - 32px));
@@ -440,7 +440,7 @@ body[data-app="fc-tex"] .qa{
   -webkit-backdrop-filter:blur(12px) saturate(112%);
 }
 
-/* 英単語・例文 */
+/* 英単語例文 */
 body[data-app="fc-en"] .card{
   overflow:visible;
   border:0;

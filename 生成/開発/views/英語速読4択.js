@@ -391,7 +391,7 @@ const fallbackPassages = [
         const groups = await Promise.all(entries.map(async (entry) => {
           const subject = String(Array.isArray(entry) ? entry[0] : entry).trim();
           if (!subject) return null;
-          if (!ExamView.embeddedQuestions) await injectScript(encodeURI(`../qa_speed_reading/${subject}.js`));
+          if (!ExamView.embeddedQuestions) await injectScript(encodeURI(`../qa_speed_reading/英語速読4択_${subject}.js`));
           const raw = readGlobal(`qaSpeedReading_${toVariableSuffix(subject)}`);
           if (!Array.isArray(raw)) throw new Error(`${subject}.js に問題がありません`);
           const items = raw.map((item) => normalizePassage(item, subject)).filter((item) =>

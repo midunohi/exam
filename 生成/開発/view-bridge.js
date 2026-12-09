@@ -69,7 +69,7 @@ const ExamView = (() => {
       questionLayouts.set(root, layout);
       measureQuestion(root, layout);
     } else if (layout.fitted) {
-      // 英単語・例文の解答表示でDOMを作り直しても、同じpx値を引き継ぐ。
+      // 英単語例文の解答表示でDOMを作り直しても、同じpx値を引き継ぐ。
       applyQuestionFonts(root, layout);
     }
   }

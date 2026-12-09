@@ -3,7 +3,7 @@ ExamViews.speed_reading = `<!DOCTYPE html>
 <head>
 <script src="../開発/view-bridge.js"></script>
   <meta charset="UTF-8" />
-  <title>英文速読4択</title>
+  <title>英語速読4択</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
     :root {
@@ -319,7 +319,7 @@ ExamViews.speed_reading = `<!DOCTYPE html>
       <section class="word-box" aria-live="polite">
       <div class="category-row flashcard-category-row" aria-label="出題アプリとカテゴリ">
         <div class="flashcard-category-main">
-          <div class="exam-app-name">英語スピードリーディング</div>
+          <div class="exam-app-name">英語速読4択</div>
           <div id="totalCount" class="flashcard-category-count">全0問</div>
           <div id="categoryLabel" class="flashcard-category-name">--</div>
         </div>
@@ -353,6 +353,6 @@ ExamViews.speed_reading = `<!DOCTYPE html>
     </div>
   </main>
 
-  <script src="../開発/views/speed_reading.js"></script>
+  <script src="../開発/views/英語速読4択.js"></script>
 </body>
 </html>`;
