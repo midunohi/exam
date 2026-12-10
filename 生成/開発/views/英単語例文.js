@@ -76,9 +76,7 @@
           rankWeights: [1],
         },
         getFiles() {
-          return typeof files_enExamples !== "undefined" && Array.isArray(files_enExamples)
-            ? files_enExamples
-            : ["astronomy"];
+          return JSON.parse(document.getElementById('question-rates').textContent);
         },
         async loadCategory(name, helpers) {
           const base = normalizeBaseName(name);

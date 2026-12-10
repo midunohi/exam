@@ -11,6 +11,9 @@ ExamViews.flash_mental_math = `<!doctype html>
   .topbar{width:min(500px,90vw);display:flex;align-items:center;justify-content:space-between}
   .center{flex:1;width:100%;display:flex;align-items:center;justify-content:center}
   .frame{width:min(500px,90vw)}
+  body.exam-embedded[data-app="mental"] .frame{width:min(620px,100%)}
+  body[data-app="mental"] #rewardSlot .study-reward-window{width:100%;box-sizing:border-box}
+  body[data-app="mental"] #hint{width:100%;box-sizing:border-box}
   .box{box-sizing:border-box;position:relative;width:100%;padding:18px 18px 28px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(18,26,51,.38);box-shadow:0 12px 30px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}
   .box.is-startable{cursor:pointer}
   .box.is-startable:hover{border-color:#ffffff33}

@@ -11,9 +11,9 @@
   function normalizeFileEntries(files) {
     if (!Array.isArray(files)) return [];
     return files.map((entry) => {
-      if (Array.isArray(entry)) {
-        const name = String(entry[0] ?? "").trim();
-        const weight = Number(entry[1]);
+      if (entry && typeof entry === "object") {
+        const name = String(entry.name ?? entry[0] ?? "").trim();
+        const weight = Number(entry.weight ?? entry[1]);
         return {
           name,
           weight: Number.isFinite(weight) && weight > 0 ? weight : 0,
@@ -257,7 +257,11 @@
       }
     }
 
-    elements.card.addEventListener("click", () => runBusy(advance));
+    global.document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)
+          || event.target.closest("button, a, input, select, textarea, summary, [contenteditable]")) return;
+      runBusy(advance);
+    });
     global.addEventListener("keydown", (event) => {
       if (event.code !== "Space" && event.code !== "Enter") return;
       if (event.target instanceof Element

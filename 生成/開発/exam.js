@@ -1,6 +1,7 @@
 (() => {
   const { weights, normalize, draw } = ExamSchedule;
   const vocabularyOnly = document.body.dataset.mode === 'vocabulary';
+  const battleFit = vocabularyOnly ? 'cover' : 'contain';
   const sources = vocabularyOnly ? ExamSchedule.sources.filter(({ id }) => id === 'rpg_vocabulary') : ExamSchedule.sources;
   const title = document.title;
   const storageKey = vocabularyOnly ? 'game-vocabulary-rates-v1' : 'exam-mixed-rates-v1';
@@ -34,7 +35,7 @@
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   function readRates(value) {
-    const result = normalize(value, vocabularyOnly);
+    const result = normalize(value);
     if (vocabularyOnly) {
       for (const id of Object.keys(result)) {
         if (id !== 'rpg_vocabulary') result[id] = 0;
@@ -60,12 +61,15 @@
     frame.srcdoc = ExamViews[id]
       .replace(/\b(src|href)="([^":#]+)"/g, (attribute, name, value) =>
         name + '="' + escapeAttribute(ExamAssets.url(value, base)) + '"')
-      .replace('<head>', () => '<head>' + frameAssets);
+            .replace('<head>', () => {
+        const rates = JSON.stringify(ExamSchedule.questionRates[label] ?? []).replace(/</g, '\\u003c');
+        return '<head>' + frameAssets + '<script id="question-rates" type="application/json">' + rates + '<\/script>';
+      });
     const imageUrl = id === 'rpg_status' ? statusBackgroundUrl
       : id === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl;
     // 戦闘背景は内容の高さにかかわらず、iframe全体を基準に収める。
     const frameBackground = id === 'rpg_vocabulary'
-      ? 'html{background:#101d30 url("' + imageUrl + '") center/contain no-repeat fixed!important}body{background:transparent!important}'
+      ? 'html{background:#101d30 url("' + imageUrl + '") center/' + battleFit + ' no-repeat fixed!important}body{background:transparent!important}'
       : 'html{background:#101d30!important}body{background:#101d30 url("' + imageUrl + '") center/cover no-repeat fixed!important}';
     frame.srcdoc = frame.srcdoc.replace('</head>', () => '<style>' + frameBackground + '</style></head>');
     frames.set(id, frame);
@@ -82,7 +86,7 @@
     const battleScreen = !characterOpen && (vocabularyOnly || current === 'rpg_vocabulary');
     const activeBackground = characterOpen ? statusBackgroundUrl : battleScreen ? battleBackgroundUrl : backgroundUrl;
     document.body.style.backgroundImage = `url("${activeBackground}")`;
-    document.body.style.backgroundSize = battleScreen ? 'contain' : 'cover';
+    document.body.style.backgroundSize = battleScreen ? battleFit : 'cover';
     questions.hidden = characterOpen;
     characterPanel.hidden = !characterOpen;
     characterButton.setAttribute('aria-expanded', String(characterOpen));

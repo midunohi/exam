@@ -327,7 +327,8 @@ const fallbackPassages = [
         categoryPool = questionGroups.map((_group, index) => index);
         candidates = categoryPool.filter((value) => questionGroups.length === 1 || value !== exceptIndex);
       }
-      const selected = candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
+      let draw = Math.random() * candidates.reduce((sum, index) => sum + questionGroups[index].weight, 0);
+      const selected = candidates.find(index => (draw -= questionGroups[index].weight) < 0) ?? candidates.at(-1) ?? 0;
       categoryPool = categoryPool.filter((value) => value !== selected);
       currentCategoryIndex = selected;
       updateCategoryMeta();
@@ -384,12 +385,10 @@ const fallbackPassages = [
     }
 
     async function loadQuestionBank() {
-      const entries = typeof files_qaSpeedReading !== "undefined" && Array.isArray(files_qaSpeedReading)
-        ? files_qaSpeedReading
-        : [];
+      const entries = JSON.parse(document.getElementById('question-rates').textContent);
       try {
-        const groups = await Promise.all(entries.map(async (entry) => {
-          const subject = String(Array.isArray(entry) ? entry[0] : entry).trim();
+        const groups = await Promise.all(entries.filter(({weight})=>weight>0).map(async (entry) => {
+          const subject = String(entry.name).trim();
           if (!subject) return null;
           if (!ExamView.embeddedQuestions) await injectScript(encodeURI(`../英語速読4択/英語速読4択_${subject}.js`));
           const raw = readGlobal(`qaSpeedReading_${toVariableSuffix(subject)}`);
@@ -397,15 +396,15 @@ const fallbackPassages = [
           const items = raw.map((item) => normalizePassage(item, subject)).filter((item) =>
             item.text && item.choices.length === 4 && new Set(item.choices).size === 4
           );
-          return items.length ? { subject, items } : null;
+          return items.length ? { subject, items, weight: entry.weight } : null;
         }));
         questionGroups = groups.filter(Boolean);
-        if (!questionGroups.length) throw new Error("有効な問題がありません");
-        ready = true;
+        if (!questionGroups.length && entries.some(({weight})=>weight>0)) throw new Error("有効な問題がありません");
+        ready = questionGroups.length > 0;
       } catch (error) {
         console.error(error);
         const items = fallbackPassages.map((item) => normalizePassage(item, "英語"));
-        questionGroups = items.length ? [{ subject: "英語", items }] : [];
+        questionGroups = items.length ? [{ subject: "英語", items, weight: 1 }] : [];
         ready = questionGroups.length > 0;
         loadError = ready ? "" : String(error?.message || error);
       }

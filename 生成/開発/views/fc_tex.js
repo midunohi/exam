@@ -85,9 +85,7 @@
         },
         drawWithReplacement: true,
         getFiles() {
-          return typeof files_qaMath !== "undefined" && Array.isArray(files_qaMath)
-            ? files_qaMath
-            : [];
+          return JSON.parse(document.getElementById('question-rates').textContent);
         },
         async loadCategory(name, helpers) {
           if (name === "stub") throw new Error("出題一覧にカテゴリがありません");

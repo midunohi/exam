@@ -1,20 +1,22 @@
 const ExamViews = Object.create(null);
 
 const ExamSchedule = (() => {
-  const weights = Object.freeze([0, 1, 2, 3, 5, 8, 12, 20, 30, 50, 100]);
+  const settings = JSON.parse(document.getElementById('exam-settings').textContent);
+  const weights = Object.freeze(settings.scales);
+  const defaults = new Map(settings.defaults.map(({ name, weight }) => [name, weight]));
   const sources = Object.freeze([
-    { id: 'fc_tex', label: '一問一答_数学', defaultWeight: 30 },
-    { id: 'fc_subjects', label: '一問一答_各科目', defaultWeight: 5 },
+    { id: 'fc_tex', label: '一問一答_数学' },
+    { id: 'fc_subjects', label: '一問一答_各科目' },
     { id: 'fc_enExamples', label: '英単語例文' },
     { id: 'speed_reading', label: '英語速読4択' },
     { id: 'flash_mental_math', label: 'フラッシュ暗算' },
     { id: 'rpg_vocabulary', label: '英単語4択' },
   ]);
 
-  function normalize(saved, vocabularyOnly = false) {
-    return Object.fromEntries(sources.map(({ id, defaultWeight = 8 }) => {
+  function normalize(saved) {
+    return Object.fromEntries(sources.map(({ id, label }) => {
       const rate = saved?.[id];
-      return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : weights.indexOf(vocabularyOnly ? 1 : defaultWeight)];
+      return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : weights.indexOf(defaults.get(label) ?? 0)];
     }));
   }
 
@@ -29,5 +31,5 @@ const ExamSchedule = (() => {
     return null;
   }
 
-  return { sources, weights, normalize, draw };
+  return { sources, weights, normalize, draw, questionRates: settings.questionRates };
 })();

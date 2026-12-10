@@ -305,7 +305,6 @@ ExamViews.speed_reading = `<!DOCTYPE html>
   </style>
   <link rel="stylesheet" href="./lib/app_world_ui.css" />
   <link rel="stylesheet" href="./lib/flashcard_shared.css" />
-  <script src="../英語速読4択/出題量.js"></script>
   <script src="./lib/rpg_progression.js"></script>
 <script src="./lib/rpg_equipment.js"></script>
   <script src="./lib/rpg_study_rewards.js"></script>

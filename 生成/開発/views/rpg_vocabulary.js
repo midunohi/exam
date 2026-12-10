@@ -167,10 +167,9 @@ function spawnEnemy(){
 
 async function loadWords(){
   try{
-    await injectScript('../英単語4択/出題量.js');
-    const files=safeGlobalEval('files_enJa');
+    const files=JSON.parse(document.getElementById('question-rates').textContent);
     if(!Array.isArray(files) || !files.length) throw new Error('出題量の登録がありません');
-    const groups=await Promise.all(files.map(async ([name, weight])=>{
+    const groups=await Promise.all(files.map(async ({name, weight})=>{
       await injectScript(encodeURI('../英単語4択/'+name+'.js'));
       return { weight, entries: safeGlobalEval('enJa_'+name) };
     }));
