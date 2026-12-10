@@ -1,7 +1,7 @@
 (() => {
   const { weights, normalize, draw } = ExamSchedule;
   const vocabularyOnly = document.body.dataset.mode === 'vocabulary';
-  const battleFit = vocabularyOnly ? 'cover' : 'contain';
+  const battleFit = 'cover';
   const sources = vocabularyOnly ? ExamSchedule.sources.filter(({ id }) => id === 'rpg_vocabulary') : ExamSchedule.sources;
   const title = document.title;
   const storageKey = vocabularyOnly ? 'game-vocabulary-rates-v1' : 'exam-mixed-rates-v1';
@@ -67,7 +67,7 @@
       });
     const imageUrl = id === 'rpg_status' ? statusBackgroundUrl
       : id === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl;
-    // 戦闘背景は内容の高さにかかわらず、iframe全体を基準に収める。
+    // 戦闘背景は内容の高さにかかわらず、iframe 全体を覆う。
     const frameBackground = id === 'rpg_vocabulary'
       ? 'html{background:#101d30 url("' + imageUrl + '") center/' + battleFit + ' no-repeat fixed!important}body{background:transparent!important}'
       : 'html{background:#101d30!important}body{background:#101d30 url("' + imageUrl + '") center/cover no-repeat fixed!important}';
