@@ -1,17 +1,3 @@
-const MENTAL_MATH_CONFIG = Object.freeze({
-  reward: Object.freeze({
-    minExp: 3,
-    maxExp: 21,
-    minDropChance: 0.12,
-    maxDropChance: 0.45,
-    // RANK 1 の重みを100とした、最低〜最高難易度での相対抽選重み。
-    rank2Weight: Object.freeze([1, 25]),
-    rank3Weight: Object.freeze([0, 7]),
-    rank4Weight: Object.freeze([0, 2]),
-    rank5Weight: Object.freeze([0, 0.5]),
-  }),
-});
-
 (() => {
   const $ = (id) => document.getElementById(id);
   const kEl=$('k'), dEl=$('d'), msEl=$('ms'), difficultyLevelEl=$('difficultyLevel');
@@ -51,7 +37,7 @@ const MENTAL_MATH_CONFIG = Object.freeze({
   }
 
   function rewardForDifficulty(level){
-    const reward=MENTAL_MATH_CONFIG.reward;
+    const reward=window.RPGStudyRewards.config.reward;
     const ratio=clamp((Number(level)-difficultyConfig.minLevel)
       /(maxDifficultyLevel-difficultyConfig.minLevel),0,1);
     return {

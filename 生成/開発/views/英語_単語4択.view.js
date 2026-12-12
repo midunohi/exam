@@ -1,4 +1,4 @@
-ExamViews.rpg_vocabulary = `<!DOCTYPE html>
+ExamViews.英語_単語4択 = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <script src="../開発/view-bridge.js"></script>
@@ -422,6 +422,6 @@ ExamViews.rpg_vocabulary = `<!DOCTYPE html>
 <script src="./lib/rpg_progression.js"></script>
 <script src="./lib/rpg_equipment.js"></script>
 <script src="./lib/vocabulary-quiz.js"></script>
-<script src="../開発/views/rpg_vocabulary.js"></script>
+<script src="../開発/views/英語_単語4択.js"></script>
 </body>
 </html>`;

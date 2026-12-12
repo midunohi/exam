@@ -1,16 +1,12 @@
 (function (global) {
   "use strict";
 
-  // 学習報酬の保存先・武器周期・文言はここだけを編集する。
+  const {reward,messages} = JSON.parse(document.getElementById('game-settings').textContent);
   const CONFIG = Object.freeze({
     expKey: global.RPGProgression?.config?.storageKey || "midunohi.exam.exp",
-    weaponDropEvery: 3,
-    messages: Object.freeze([
-      "知識がひとつ身についた！",
-      "学びの歩みが輝いた！",
-      "理解が一段深まった！",
-      "冒険の知恵が深まった！"
-    ])
+    weaponDropEvery: reward?.dropEvery ?? 0,
+    messages: Object.freeze(messages),
+    reward
   });
   const STYLE_ID = "rpg-study-reward-styles";
 

@@ -4,18 +4,14 @@ const ExamSchedule = (() => {
   const settings = JSON.parse(document.getElementById('exam-settings').textContent);
   const weights = Object.freeze(settings.scales);
   const defaults = new Map(settings.defaults.map(({ name, weight }) => [name, weight]));
-  const sources = Object.freeze([
-    { id: 'fc_tex', label: '一問一答_数学' },
-    { id: 'fc_subjects', label: '一問一答_各科目' },
-    { id: 'fc_enExamples', label: '英単語例文' },
-    { id: 'speed_reading', label: '英語速読4択' },
-    { id: 'flash_mental_math', label: 'フラッシュ暗算' },
-    { id: 'rpg_vocabulary', label: '英単語4択' },
-  ]);
+  const sources = Object.freeze(settings.sources);
+  // 旧形式で保存した出題量を初回変更までそのまま利用する。
+  const legacy = {一問一答_数学:'fc_tex',一問一答_各科目:'fc_subjects',英語_単語例文:'fc_enExamples',
+    英語_速読4択:'speed_reading',フラッシュ暗算:'flash_mental_math',英語_単語4択:'rpg_vocabulary'};
 
   function normalize(saved) {
     return Object.fromEntries(sources.map(({ id, label }) => {
-      const rate = saved?.[id];
+      const rate = saved?.[id] ?? saved?.[legacy[id]];
       return [id, Number.isInteger(rate) && rate >= 0 && rate < weights.length ? rate : weights.indexOf(defaults.get(label) ?? 0)];
     }));
   }
@@ -31,5 +27,5 @@ const ExamSchedule = (() => {
     return null;
   }
 
-  return { sources, weights, normalize, draw, questionRates: settings.questionRates };
+  return { gameSettings:settings.gameSettings, sources, weights, normalize, draw, questionRates: settings.questionRates };
 })();

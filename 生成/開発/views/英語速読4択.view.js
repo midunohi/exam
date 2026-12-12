@@ -1,4 +1,4 @@
-ExamViews.speed_reading = `<!DOCTYPE html>
+ExamViews.英語_速読4択 = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <script src="../開発/view-bridge.js"></script>

@@ -1,22 +1,8 @@
 (function (global) {
   "use strict";
 
-  // 装備バランスはここだけを編集する。
-  const CONFIG = Object.freeze({
-    storageKey: "midunohi.exam.equipment.v1",
-    mergeCount: 3,
-    ranks: Object.freeze([
-      { rank: 1, name: "木の剣",       icon: "🗡️", atkBonusPct: 10 },
-      { rank: 2, name: "青銅の剣",     icon: "⚔️", atkBonusPct: 30 },
-      { rank: 3, name: "鉄の剣",       icon: "⚔️", atkBonusPct: 50 },
-      { rank: 4, name: "騎士の剣",     icon: "⚔️", atkBonusPct: 75 },
-      { rank: 5, name: "ミスリルの剣", icon: "🔹", atkBonusPct: 110 },
-      { rank: 6, name: "炎の剣",       icon: "🔥", atkBonusPct: 150 },
-      { rank: 7, name: "竜殺しの剣",   icon: "🐉", atkBonusPct: 200 },
-      { rank: 8, name: "聖剣",         icon: "✨", atkBonusPct: 275 },
-      { rank: 9, name: "星神の剣",     icon: "🌟", atkBonusPct: 400 }
-    ])
-  });
+  const {equipment} = JSON.parse(document.getElementById("game-settings").textContent);
+  const CONFIG = Object.freeze({storageKey: "midunohi.exam.equipment.v1", ...equipment});
 
   const MAX_RANK = CONFIG.ranks.length;
 

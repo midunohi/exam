@@ -2,7 +2,7 @@
   const { weights, normalize, draw } = ExamSchedule;
   const vocabularyOnly = document.body.dataset.mode === 'vocabulary';
   const battleFit = 'cover';
-  const sources = vocabularyOnly ? ExamSchedule.sources.filter(({ id }) => id === 'rpg_vocabulary') : ExamSchedule.sources;
+  const sources = vocabularyOnly ? ExamSchedule.sources.filter(({ id }) => id === '英語_単語4択') : ExamSchedule.sources;
   const title = document.title;
   const storageKey = vocabularyOnly ? 'game-vocabulary-rates-v1' : 'exam-mixed-rates-v1';
   const get = (id) => document.getElementById(id);
@@ -14,18 +14,11 @@
   const ratePanel = get('ratePanel');
   const rateBackdrop = get('rateBackdrop');
   // 起動時に一度だけ選び、英単語4択を除く出題画面で共用する。
-  const backgrounds = [
-    'ダンジョン_洞窟_祭壇.png',
-    'ダンジョン_洞窟.png',
-    'フィールド_草原_夜.png',
-    '廃墟_遺跡_川.png',
-  ];
-  const background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-  const backgroundUrl = ExamAssets.url('背景画像/png/' + background);
-  const statusBackgrounds = ['初期村_広場_昼_ステータス.png', '街_農場_夜.png'];
-  const statusBackground = statusBackgrounds[Math.floor(Math.random() * statusBackgrounds.length)];
-  const statusBackgroundUrl = ExamAssets.url('背景画像/png/' + statusBackground);
-  const battleBackgroundUrl = ExamAssets.url('背景画像/png/戦闘_森の小道_夜.png');
+  const {backgrounds,growth,rewards,messages,equipment} = ExamSchedule.gameSettings;
+  const pick = names => ExamAssets.url('背景画像/png/' + names[Math.floor(Math.random()*names.length)] + '.png');
+  const battleBackgroundUrl = pick(backgrounds.戦闘);
+  const backgroundUrl = vocabularyOnly ? battleBackgroundUrl : pick(backgrounds.問題集);
+  const statusBackgroundUrl = pick(backgrounds.ステータス);
   const frames = new Map();
   const base = new URL('開発/', document.baseURI).href;
   const escapeAttribute = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
@@ -38,7 +31,7 @@
     const result = normalize(value);
     if (vocabularyOnly) {
       for (const id of Object.keys(result)) {
-        if (id !== 'rpg_vocabulary') result[id] = 0;
+        if (id !== '英語_単語4択') result[id] = 0;
       }
     }
     return result;
@@ -63,12 +56,13 @@
         name + '="' + escapeAttribute(ExamAssets.url(value, base)) + '"')
             .replace('<head>', () => {
         const rates = JSON.stringify(ExamSchedule.questionRates[label] ?? []).replace(/</g, '\\u003c');
-        return '<head>' + frameAssets + '<script id="question-rates" type="application/json">' + rates + '<\/script>';
+        const config = JSON.stringify({growth,messages,equipment,reward:rewards?.[id]}).replace(/</g,'\\u003c');
+        return '<head>' + frameAssets + '<script id="game-settings" type="application/json">'+config+'<\/script>' + '<script id="question-rates" type="application/json">' + rates + '<\/script>';
       });
-    const imageUrl = id === 'rpg_status' ? statusBackgroundUrl
-      : id === 'rpg_vocabulary' ? battleBackgroundUrl : backgroundUrl;
+    const imageUrl = id === 'キャラ画面' ? statusBackgroundUrl
+      : id === '英語_単語4択' ? battleBackgroundUrl : backgroundUrl;
     // 戦闘背景は内容の高さにかかわらず、iframe 全体を覆う。
-    const frameBackground = id === 'rpg_vocabulary'
+    const frameBackground = id === '英語_単語4択'
       ? 'html{background:#101d30 url("' + imageUrl + '") center/' + battleFit + ' no-repeat fixed!important}body{background:transparent!important}'
       : 'html{background:#101d30!important}body{background:#101d30 url("' + imageUrl + '") center/cover no-repeat fixed!important}';
     frame.srcdoc = frame.srcdoc.replace('</head>', () => '<style>' + frameBackground + '</style></head>');
@@ -79,11 +73,11 @@
   function render() {
     const source = sources.find(({ id }) => id === current);
     if (source && !frames.has(current)) mount(current, source.label, questions);
-    if (characterOpen && !frames.has('rpg_status')) {
-      mount('rpg_status', 'キャラ画面', characterPanel);
+    if (characterOpen && !frames.has('キャラ画面')) {
+      mount('キャラ画面', 'キャラ画面', characterPanel);
     }
 
-    const battleScreen = !characterOpen && (vocabularyOnly || current === 'rpg_vocabulary');
+    const battleScreen = !characterOpen && (vocabularyOnly || current === '英語_単語4択');
     const activeBackground = characterOpen ? statusBackgroundUrl : battleScreen ? battleBackgroundUrl : backgroundUrl;
     document.body.style.backgroundImage = `url("${activeBackground}")`;
     document.body.style.backgroundSize = battleScreen ? battleFit : 'cover';
@@ -93,7 +87,7 @@
     get('heading').textContent = characterOpen ? 'ステータス' : title;
     get('empty').hidden = current !== null;
 
-    const active = characterOpen ? 'rpg_status' : current;
+    const active = characterOpen ? 'キャラ画面' : current;
     for (const [id, frame] of frames) {
       const visible = id === active;
       if (frame.hidden === visible) {
@@ -107,7 +101,7 @@
     if (ratePanel.hidden === !open) return;
     ratePanel.hidden = rateBackdrop.hidden = !open;
     rateButton.setAttribute('aria-expanded', String(open));
-    const frame = frames.get(characterOpen ? 'rpg_status' : current);
+    const frame = frames.get(characterOpen ? 'キャラ画面' : current);
     if (frame) notify(frame, true);
   }
 
@@ -175,7 +169,7 @@
     else closeRates();
   });
   window.addEventListener('message', (event) => {
-    if (event.source === frames.get('rpg_status')?.contentWindow) {
+    if (event.source === frames.get('キャラ画面')?.contentWindow) {
       const data = event.data;
       if (data?.type === 'exam-escape') closeCharacter();
       return;

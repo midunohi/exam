@@ -1,4 +1,4 @@
-ExamViews.fc_enExamples = `<!DOCTYPE html>
+ExamViews.英語_単語例文 = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <script src="../開発/view-bridge.js"></script>
@@ -9,7 +9,7 @@ ExamViews.fc_enExamples = `<!DOCTYPE html>
   <link rel="stylesheet" href="./lib/flashcard_shared.css" />
   <link rel="stylesheet" href="./lib/question_layout.css" />
 </head>
-<body class="world-app exam-embedded" data-app="fc-en" data-flashcard-app>
+<body class="world-app exam-embedded" data-app="英語_単語例文" data-flashcard-app>
 
   <main class="page flashcard-page">
     <section class="flashcard-shell" id="flashcard" role="button" tabindex="0"

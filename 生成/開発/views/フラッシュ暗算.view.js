@@ -1,4 +1,4 @@
-ExamViews.flash_mental_math = `<!doctype html>
+ExamViews.フラッシュ暗算 = `<!doctype html>
 <html lang="ja">
 <head>
 <script src="../開発/view-bridge.js"></script>
@@ -84,6 +84,6 @@ ExamViews.flash_mental_math = `<!doctype html>
 </div>
 
 <script src="../フラッシュ暗算/フラッシュ暗算.js"></script>
-<script src="../開発/views/flash_mental_math.js"></script>
+<script src="../開発/views/フラッシュ暗算.js"></script>
 </body>
 </html>`;

@@ -41,11 +41,11 @@ body[data-flashcard-app] {
   background-attachment: fixed;
 }
 
-body[data-app="fc-tex"] {
+body[data-app="一問一答"] {
   --flashcard-background: url("../../背景画像/png/フィールド_草原_夜.png");
 }
 
-body[data-app="fc-en"] {
+body[data-app="英語_単語例文"] {
   --flashcard-background: url("../../背景画像/png/ダンジョン_洞窟.png");
 }
 

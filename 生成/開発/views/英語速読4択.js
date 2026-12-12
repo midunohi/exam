@@ -1,4 +1,4 @@
-// ===== 速読の難易度・報酬バランス（調整はここだけ） =====
+// ===== 速読の難易度（報酬は学習報酬.json） =====
 const SPEED_REWARD_CONFIG = Object.freeze({
   speed: Object.freeze({
     minWpm: 60,
@@ -8,16 +8,7 @@ const SPEED_REWARD_CONFIG = Object.freeze({
     wrongDeltaWpm: 3,
     keyboardDeltaWpm: 5,
   }),
-  reward: Object.freeze({
-    minExp: 2,
-    maxExp: 7,
-    minDropChance: 0.14,
-    maxDropChance: 0.40,
-    // RANK 1 の重みを100とした、最低速〜最高速での相対抽選重み。
-    rank2Weight: Object.freeze([1, 18]),
-    rank3Weight: Object.freeze([0, 4]),
-    rank4Weight: Object.freeze([0, 0.8]),
-  }),
+
 });
 
 const fallbackPassages = [
@@ -258,7 +249,7 @@ const fallbackPassages = [
 
     function rewardForWpm(wpm) {
       const speed = SPEED_REWARD_CONFIG.speed;
-      const reward = SPEED_REWARD_CONFIG.reward;
+      const reward = window.RPGStudyRewards.config.reward;
       const ratio = clamp((Number(wpm) - speed.minWpm) / (speed.maxWpm - speed.minWpm), 0, 1);
       return {
         exp: Math.max(1, Math.round(mix(reward.minExp, reward.maxExp, ratio))),
@@ -466,7 +457,7 @@ const fallbackPassages = [
       if (isCorrect) {
         selectedBtn.classList.add("is-correct");
         let gain = 0;
-        if (!expAwarded) {
+        if (!expAwarded && rewards) {
           const reward = rewardForWpm(speedSlider.value);
           gain = rewards ? reward.exp : 0;
           expAwarded = true;

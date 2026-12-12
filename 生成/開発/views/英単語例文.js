@@ -70,11 +70,7 @@
       FlashcardCore.create({
         onComplete: ExamView.complete,
         rewardIcon: "📚",
-        reward: {
-          exp: 1,
-          dropChance: 1 / 3,
-          rankWeights: [1],
-        },
+        reward: window.RPGStudyRewards?.config.reward,
         getFiles() {
           return JSON.parse(document.getElementById('question-rates').textContent);
         },

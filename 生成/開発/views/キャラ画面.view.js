@@ -1,4 +1,4 @@
-ExamViews.rpg_status = `<!DOCTYPE html>
+ExamViews.キャラ画面 = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <script src="../開発/view-bridge.js"></script>
@@ -27,7 +27,7 @@ ExamViews.rpg_status = `<!DOCTYPE html>
     min-height:100vh;
     min-height:100dvh;
     padding:8px;
-    background-image:url('../背景画像/png/街_農場_夜.png');
+
     background-size:cover;
     background-position:center;
     background-repeat:no-repeat;
@@ -421,6 +421,6 @@ ExamViews.rpg_status = `<!DOCTYPE html>
 
 <script src="./lib/rpg_progression.js"></script>
 <script src="./lib/rpg_equipment.js"></script>
-<script src="../開発/views/rpg_status.js"></script>
+<script src="../開発/views/キャラ画面.js"></script>
 </body>
 </html>`;

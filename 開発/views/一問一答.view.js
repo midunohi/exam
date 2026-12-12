@@ -16,11 +16,11 @@ const cardView = (title, folder) => `<!DOCTYPE html>
       white-space: pre-wrap;
     }
   </style>
-  <script src="../開発/views/fc_tex-config.js"></script>
+  <script src="../開発/views/一問一答-config.js"></script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <link rel="stylesheet" href="./lib/question_layout.css" />
 </head>
-<body class="world-app exam-embedded" data-app="fc-tex" data-source="${folder}" data-flashcard-app>
+<body class="world-app exam-embedded" data-app="一問一答" data-source="${folder}" data-flashcard-app>
 
   <main class="page flashcard-page">
     <section class="flashcard-shell" id="flashcard" role="button" tabindex="0"
@@ -49,9 +49,9 @@ const cardView = (title, folder) => `<!DOCTYPE html>
   <script src="./lib/rpg_equipment.js"></script>
   <script src="./lib/rpg_study_rewards.js"></script>
   <script src="./lib/flashcard_core.js"></script>
-  <script src="../開発/views/fc_tex.js"></script>
+  <script src="../開発/views/一問一答.js"></script>
 </body>
 </html>`;
-ExamViews.fc_tex = cardView("一問一答_数学", "一問一答_数学");
-ExamViews.fc_subjects = cardView("一問一答_各科目", "一問一答_各科目");
+ExamViews.一問一答_数学 = cardView("一問一答_数学", "一問一答_数学");
+ExamViews.一問一答_各科目 = cardView("一問一答_各科目", "一問一答_各科目");
 })();

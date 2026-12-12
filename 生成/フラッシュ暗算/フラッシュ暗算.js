@@ -1,16 +1,7 @@
+const mentalSettings = {"minLevel":0,"defaultLevel":10,"levelsPerDigit":20,"startCount":3,"countUpEvery":5,"intervalStepMs":25,"baseIntervalMsByDigits":[1000,1100,1200,1300,1400,1500],"maxDigits":6};
 // フラッシュ暗算の出題原本。難易度、数字列と4択を生成する。
 const FlashMentalMath = (() => {
-  const difficultyConfig = Object.freeze({
-    minLevel: 0,
-    levelsPerDigit: 20,
-    maxDigits: 6,
-    defaultLevel: 10,
-    startCount: 3,
-    countUpEvery: 5,
-    intervalStepMs: 25,
-    // 桁が上がるたびに個数を戻し、表示時間も長くして急な難化を防ぐ。
-    baseIntervalMsByDigits: Object.freeze([1000, 1100, 1200, 1300, 1400, 1500]),
-  });
+  const difficultyConfig = Object.freeze(mentalSettings);
 
   const maxDifficultyLevel = difficultyConfig.levelsPerDigit * difficultyConfig.maxDigits - 1;
   const clamp = (value,min,max) => Math.max(min,Math.min(max,value));

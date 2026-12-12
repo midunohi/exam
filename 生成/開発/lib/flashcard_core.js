@@ -74,13 +74,13 @@
           slot: config.rewardSlot || "#rewardSlot",
           icon: config.rewardIcon || "📖",
           exp: Number(rewardSettings.exp) || 1,
-          dropChance: Number.isFinite(Number(rewardSettings.dropChance))
+          dropChance: rewardSettings.dropChance === null ? null : Number.isFinite(Number(rewardSettings.dropChance))
             ? Number(rewardSettings.dropChance)
             : 1 / 3,
           rankWeights: Array.isArray(rewardSettings.rankWeights)
             ? rewardSettings.rankWeights
             : [1],
-          dropEvery: 0,
+          dropEvery: rewardSettings.dropEvery ?? 0,
         })
       : { award() {}, hide() {} };
 

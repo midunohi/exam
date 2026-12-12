@@ -1,15 +1,15 @@
 (function (global) {
   "use strict";
 
-  // EXP曲線・基礎能力値・保存仕様はここだけを編集する。
+  const {growth} = JSON.parse(document.getElementById('game-settings').textContent);
   const CONFIG = Object.freeze({
     storageKey: "midunohi.exam.exp",
     eventName: "rpg-exp-change",
-    initialLevelExp: 20,
-    expGrowth: 1.35,
-    baseMaxHP: 30,
-    baseAttack: 5,
-    attackPerLevel: 2
+    initialLevelExp: growth.初回必要経験値,
+    expGrowth: growth.必要経験値増加倍率,
+    baseMaxHP: growth.初期最大HP,
+    baseAttack: growth.初期攻撃力,
+    attackPerLevel: growth.レベル別攻撃力増加
   });
 
   function toNonNegativeInt(value) {
@@ -18,7 +18,7 @@
   }
 
   function maxHPGainAt(level) {
-    return 8 + Math.floor(level * 1.5);
+    return growth.HP増加基礎値 + Math.floor(level * growth.HP増加レベル係数);
   }
 
   function calculate(totalExp) {
