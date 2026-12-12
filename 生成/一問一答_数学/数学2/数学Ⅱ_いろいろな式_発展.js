@@ -1,0 +1,5 @@
+const qa_数学Ⅱ_いろいろな式_発展 = [
+  ["ax+by=p\ncx+dy=q\nx,y\\spaceの解は", "ad-bc\\ne0\\space\\Rightarrow\n\\quad x=\\dfrac{dp-bq}{ad-bc},\\quad y=\\dfrac{aq-cp}{ad-bc}\nad-bc=0\\space\\Rightarrow\n\\quad (a,b,c,d)=(0,0,0,0)\\space\\Rightarrow\n\\qquad (p,q)=(0,0)\\Rightarrow 解は無数にある\n\\qquad (p,q)\\ne(0,0)\\Rightarrow 解なし\n\\quad (a,b,c,d)\\ne(0,0,0,0)\\space\\Rightarrow\n\\qquad (dp-bq,aq-cp)=(0,0)\\Rightarrow 解は無数\n\\qquad (dp-bq,aq-cp)\\ne(0,0)\\Rightarrow 解なし"],
+  ["正の実数a_1,a_2,\\ldots,a_nに対し\n相加相乗平均の不等式を証明", "指数関数は下に凸なので\n\\dfrac{e^{x_1}+e^{x_2}+\\cdots+e^{x_n}}{n} \\geqq e^{\\frac{x_1+x_2+\\cdots+x_n}{n}}\nx_k=\\log a_k\\text{ とおくと}\n\\displaystyle \\frac{a_1+a_2+\\cdots+a_n}{n}\\geqq \\sqrt[n]{a_1a_2\\cdots a_n}\n等号成立\\space a_1=a_2=\\cdots=a_n"],
+  ["a,b,c>0\nabc=8 \\quad とする\nS = \\frac1{1+a}+\\frac1{1+b}+\\frac1{1+c}\n1\\leqq\\ S <2\\text{ を証明}", "\\displaystyle \\sum a\\geqq3\\sqrt[3]{abc}=6\n\\prod(1+a)=1+\\sum a+\\sum ab+abc\n\\displaystyle S=\\frac{3+2\\sum a+\\sum ab}{\\prod(1+a)}\n\\displaystyle S-1=\\frac{2+\\sum a-abc}{\\prod(1+a)}\\geqq0\n(等号はa=b=c=2)\n\\displaystyle S-2=\\frac{1-\\sum ab-2abc}{\\prod(1+a)}<0"],
+];

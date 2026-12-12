@@ -63,14 +63,17 @@ function buildExam({ checkOnly = false } = {}) {
   for (const folder of ['一問一答_数学', '一問一答_各科目']) {
     const sources = listCardSources(path.join(study, folder), { splitWeights: true });
     const entries = sources.map(source => {
-      readCardSource(source);
+      const count = readCardSource(source).pairs.length;
       add(files, source.absolute, folder + '/' + source.relative + '.js');
-      return { name: source.relative, weight: source.weight };
+      return { name: source.relative, weight: source.weight, count };
     });
     questionRates[folder] = entries;
   }
 
 
+  // 例文と一問一答で単独版と同じ抽選処理を使う。
+  const flash = '開発/lib/flashcard_core.js';
+  files.set(flash, Buffer.concat([fs.readFileSync(path.join(library,'../rotation.js')), files.get(flash)]));
   const mentalMath = 'フラッシュ暗算/フラッシュ暗算.js';
   const source = path.join(mentalMathRoot, 'フラッシュ暗算.js');
   files.set(mentalMath, Buffer.from(mentalSource(mentalMathRoot)));

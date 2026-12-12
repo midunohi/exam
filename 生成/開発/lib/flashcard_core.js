@@ -1,3 +1,53 @@
+// 同倍率は最少回数から無作為に選び、倍率間は枚数×倍率に応じて進める。
+function createCardRotation(key, random = Math.random, storage) {
+  let state = {};
+  try {
+    storage ??= localStorage;
+    state = JSON.parse(storage.getItem(key)) || {};
+  } catch {}
+  const counts = new Map(Array.isArray(state.counts) ? state.counts.filter(
+    row => Array.isArray(row) && Number.isSafeInteger(row[1]) && row[1] >= 0
+  ) : []);
+  let signature = state.signature, turns = state.turns || {};
+  let previous, groups;
+  return function draw(pool, commit = true) {
+    if (previous !== pool) {
+      previous = pool;
+      const buckets = new Map();
+      for (const card of pool) {
+        if (!(card.weight > 0 && Number.isFinite(card.weight))) continue;
+        if (!buckets.has(card.weight)) buckets.set(card.weight, []);
+        buckets.get(card.weight).push(card);
+      }
+      groups = [...buckets].map(([weight, items]) => ({weight, items, mass:weight * items.length}));
+    }
+    if (!groups.length) return null;
+    const config = groups.map(g => g.weight + ':' + g.items.length).join(',');
+    const current = config === signature ? turns : {};
+    let chosen, earliest = Infinity;
+    for (const group of groups) {
+      const n = current[group.weight];
+      const due = ((Number.isSafeInteger(n) && n >= 0 ? n : 0) + random()) / group.mass;
+      if (due < earliest) { earliest = due; chosen = group; }
+    }
+    let min = Infinity, ties = 0, card;
+    for (const item of chosen.items) {
+      const value = counts.get(item.id) || 0;
+      if (value < min) { min = value; ties = 0; }
+      if (value === min && random() * ++ties < 1) card = item;
+    }
+    function record() {
+      signature = config;
+      turns = current;
+      turns[chosen.weight] = (Number.isSafeInteger(turns[chosen.weight]) ? turns[chosen.weight] : 0) + 1;
+      counts.set(card.id, min + 1);
+      try { storage.setItem(key, JSON.stringify({signature, turns, counts:[...counts]})); } catch {}
+    }
+    if (typeof commit === 'function') commit(record);
+    else if (commit) record();
+    return card;
+  };
+}
 (function (global) {
   "use strict";
 
@@ -15,7 +65,7 @@
         const name = String(entry.name ?? entry[0] ?? "").trim();
         const weight = Number(entry.weight ?? entry[1]);
         return {
-          name,
+          name, count: entry.count,
           weight: Number.isFinite(weight) && weight > 0 ? weight : 0,
         };
       }
@@ -193,12 +243,36 @@
       }
     }
 
+    const deck = document.body.dataset.source || 'examples';
+    const prefix = typeof MIX_ID === 'undefined' ? 'exam' : (parent === window ? 'single' : 'mixed');
+    const rotate = createCardRotation(prefix + '-' + deck + '-rotation-v1');
+    let allCards, observer;
+    // 非表示フレームの先読みでは回数を増やさない。
+    function whenShown(record) {
+      observer?.disconnect();
+      if (parent === window) return record();
+      const watch = new IntersectionObserver(entries => {
+        if (observer !== watch || !entries.some(e => e.isIntersecting)) return;
+        watch.disconnect();
+        record();
+      });
+      observer = watch;
+      watch.observe(elements.card);
+    }
+
     async function loadRandomCategory(exceptIndex = state.currentFileIndex) {
       rewards.hide();
       if (typeof config.renderLoading === "function") config.renderLoading({ elements, state });
 
       const files = normalizeFileEntries(await config.getFiles(helpers));
-      const selectedIndex = files.length ? pickWeightedFileIndex(files, exceptIndex) : -1;
+      let selected, saveDraw;
+      if (files.length && files.every(file => Number.isInteger(file.count) && file.count > 0)) {
+        allCards ??= files.flatMap((file, fileIndex) => Array.from({length:file.count}, (_,index) => ({
+          id:file.name + ':' + index, weight:file.weight / file.count, fileIndex, index
+        })));
+        selected = rotate(allCards, record => { saveDraw = record; });
+      }
+      const selectedIndex = selected ? selected.fileIndex : files.length ? pickWeightedFileIndex(files, exceptIndex) : -1;
       const selectedName = selectedIndex >= 0 ? files[selectedIndex].name : "stub";
       const result = await resolveCategory(selectedName);
 
@@ -207,8 +281,14 @@
       state.currentFileIndex = selectedIndex;
       state.revealStep = 0;
       state.rewarded = false;
-      state.itemIndex = Math.floor(Math.random() * state.items.length);
+      if (selected && state.items.length === files[selectedIndex].count) {
+        state.itemIndex = selected.index;
+      } else {
+        const choices = state.items.map((_,index) => ({id:selectedName + ':' + index, weight:1, index}));
+        state.itemIndex = rotate(choices, record => { saveDraw = record; }).index;
+      }
       await renderCurrent();
+      whenShown(saveDraw);
     }
 
     async function finishCard() {
