@@ -75,24 +75,19 @@
       }
 
       const source = document.body.dataset.source;
+      const entries = JSON.parse(document.getElementById('question-rates').textContent);
+      const categories = new Map(entries.map(entry => [entry.name, entry.items]));
       let questionLayoutKey;
-      FlashcardCore.create({        onComplete: ExamView.complete,
+      FlashcardCore.create({
+        onComplete: ExamView.complete,
         rewardIcon: "📖",
         reward: window.RPGStudyRewards?.config.reward,
         drawWithReplacement: true,
-        getFiles() {
-          return JSON.parse(document.getElementById('question-rates').textContent);
-        },
-        async loadCategory(name, helpers) {
-          if (name === "stub") throw new Error("出題一覧にカテゴリがありません");
-          const base = String(name).replace(/\.js$/i, "");
-          const variableBase = base.split(/[\\/]/).pop();
-          await helpers.injectScript(encodeURI(`../${source}/${base}.js`));
-          const items = helpers.readGlobal(`qa_${variableBase}`);
-          if (!Array.isArray(items) || !items.length) {
-            throw new Error(`${source}/${base}.js にカードがありません`);
-          }
-          return { category: base, items };
+        getFiles() { return entries; },
+        async loadCategory(name) {
+          const items = categories.get(name);
+          if (!items?.length) throw new Error(source + '/' + name + ' にカードがありません');
+          return { category: name, items };
         },
         getFallback(error) {
           console.warn(error);
@@ -117,4 +112,3 @@
         },
       });
     })();
-  

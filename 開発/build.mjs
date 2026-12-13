@@ -61,11 +61,10 @@ function buildExam({ checkOnly = false } = {}) {
   questionRates['英単語例文'] = readQuestionRates(path.join(examples, '出題量.json'));
   questionRates['英語速読4択'] = readQuestionRates(path.join(speedReading, '出題量.json'));
   for (const folder of ['一問一答_数学', '一問一答_各科目']) {
-    const sources = listCardSources(path.join(study, folder), { splitWeights: true });
+    const sources = listCardSources(path.join(study, folder));
     const entries = sources.map(source => {
-      const count = readCardSource(source).pairs.length;
-      add(files, source.absolute, folder + '/' + source.relative + '.js');
-      return { name: source.relative, weight: source.weight, count };
+      const { pairs } = readCardSource(source);
+      return { name: source.relative, weight: source.weight, count: pairs.length, items: pairs };
     });
     questionRates[folder] = entries;
   }

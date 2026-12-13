@@ -1,8 +1,0 @@
-// 数学Ⅲ: 積分法
-const qa_数学Ⅲ_積分法_発展 = [
-  ["\\displaystyle\\int_0^1\\frac{dx}{(2+x^2)\\sqrt{1+x^2}}", "x=\\tan\\theta とおくと\n与式 = \\displaystyle\\int_0^{\\pi/4}\\frac{\\cos\\theta}{1+\\cos^2\\theta}d\\theta\nt=\\sin\\theta とおくと\n=\\displaystyle\\int_0^{1/\\sqrt2}\\frac{dt}{2-t^2}\n=\\frac1{2\\sqrt2}\\left[\\log\\frac{\\sqrt2+t}{\\sqrt2-t}\\right]_0^{1/\\sqrt2}=\\frac{\\log3}{2\\sqrt2}"],
-  ["n\\geqq1 とする\n\\displaystyle I_{2n} = \\int_0^{\\frac{\\pi}{2}}\\sin^{2n}x\\,dx =", "\\displaystyle [-\\cos x\\sin^{2n-1}x] \n+ (2n-1)\\int\\cos^2x\\sin^{2n-2}x\\,dx\n=(2n-1)(I_{2n-2}-I_{2n})\n=\\dfrac{2n-1}{2n}I_{2n-2}\n=\\dfrac{(2n-1)(2n-3)\\cdots1}{(2n)(2n-2)\\cdots2}\\cdot\\dfrac{\\pi}{2}"],
-  ["x>0\\text{ とする}\\quad\n\\displaystyle \\int\\frac{\\sqrt{x^2+1}}{x}\\,dx", "t=\\sqrt{x^2+1}\\text{ とおくと}\\quad\\displaystyle dt=\\frac{x}{t}dx\n\\displaystyle\\int\\frac{t^2}{t^2-1}dt\n=\\displaystyle\\int\\left(1+\\frac12\\left(\\frac1{t-1}-\\frac1{t+1}\\right)\\right)dt\n=t+\\dfrac12\\log\\dfrac{t-1}{t+1}+C\n=\\space\\sqrt{x^2+1}+\\log x-\\log\\left(1+\\sqrt{x^2+1}\\right)+C"],
-  ["x=e^t+e^{-t}\ny=e^t-e^{-t}\n0\\leqq t\\leqq a\\space の範囲で動くときの\nOP(x,y)の通過領域の面積は", "xy'-yx'=x^2-y^2=4\nより\n\\displaystyle \\dfrac12\\int_0^a(xy'-yx')\\,dt=2a"],
-  ["x^2+z^2 \\leqq y \\leqq 4\n(x-1)^2+z^2\\leqq1\nを満たす領域の体積は", "x=r\\cos\\theta,\\ z=r\\sin\\theta\\text{ とおく}\nr\\leqq2\\cos\\theta\n高さ=4-r^2\n面積要素=r\\,dr\\,d\\theta\n\\displaystyle\\int_{-\\pi/2}^{\\pi/2}\\int_0^{2\\cos\\theta}(4-r^2)r\\,dr\\,d\\theta\n=\\int 8\\cos^2\\theta-4\\cos^4\\theta d\\theta\n=\\int 4\\cos^2\\theta+\\sin^22\\theta d\\theta\n=2\\pi+\\dfrac{\\pi}{2}=\\dfrac{5\\pi}{2}"],
-];
